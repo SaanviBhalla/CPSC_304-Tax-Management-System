@@ -12,13 +12,14 @@ INSERT INTO TaxBracket (bracketTier, MaxAmount) VALUES ('High', 999999);
 CREATE TABLE Government (
             country VARCHAR(30) PRIMARY KEY,
             Budget FLOAT
+            password VARCHAR(15) default 'password123'
 );
 
-INSERT INTO Government (country, Budget) VALUES ('Canada', 350000000000.00);
-INSERT INTO Government (country, Budget) VALUES ('USA', 4500000000000.00);
-INSERT INTO Government (country, Budget) VALUES ('Germany', 1500000000000.00);
-INSERT INTO Government (country, Budget) VALUES ('France', 1200000000000.00);
-INSERT INTO Government (country, Budget) VALUES ('Japan', 3000000000000.00);
+INSERT INTO Government (country, Budget) VALUES ('Canada', 350000000000.00, 'Canada123');
+INSERT INTO Government (country, Budget) VALUES ('USA', 4500000000000.00, 'USA123');
+INSERT INTO Government (country, Budget) VALUES ('Germany', 1500000000000.00, 'Germany123');
+INSERT INTO Government (country, Budget) VALUES ('France', 1200000000000.00, 'France123');
+INSERT INTO Government (country, Budget) VALUES ('Japan', 3000000000000.00, 'Japan123');
 
 
 CREATE TABLE RegionType (

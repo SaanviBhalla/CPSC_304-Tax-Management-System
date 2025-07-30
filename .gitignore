@@ -10,3 +10,4 @@
 /dataSources/
 /dataSources.local.xml
 src/main/java/com/govtax/taxmanager/.env
+target

@@ -9,7 +9,7 @@ public class DatabaseConnectionHandler {
         .directory("./src/main/java/com/govtax/taxmanager/.env")
         .load();
 
-    private static final String ORACLE_URL = "jdbc:oracle:thin:@localhost:1522:stu";
+    private static final String ORACLE_URL = "jdbc:oracle:thin:@dbhost.students.cs.ubc.ca:1522:stu";
     private static final String EXCEPTION_TAG = "[EXCEPTION]";
     private static final String WARNING_TAG = "[WARNING]";
     private static final String username = dotenv.get("DB_USER");
@@ -37,7 +37,7 @@ public class DatabaseConnectionHandler {
         }
     }
 
-    public boolean login() {
+    public boolean connect() {
         try {
             if (connection != null) {
                 connection.close();

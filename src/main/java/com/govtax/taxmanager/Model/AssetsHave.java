@@ -1,3 +1,5 @@
+package com.govtax.taxmanager.Model;
+
 public class AssetsHave {
     private int tpID;
     private int assetID;

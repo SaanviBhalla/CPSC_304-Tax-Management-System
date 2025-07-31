@@ -1,3 +1,4 @@
+package com.govtax.taxmanager.Model;
 import java.time.LocalDate;
 
 public class Individual1 {

@@ -1,3 +1,5 @@
+package com.govtax.taxmanager.Model;
+
 public class RegionType {
     private String tier;
     private double multiplier;

@@ -1,3 +1,5 @@
+package com.govtax.taxmanager.Model;
+
 public class TaxPayerHasResideInGoverns1 {
     private double income;
     private String bracketTier;

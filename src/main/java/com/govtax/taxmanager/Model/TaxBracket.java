@@ -1,3 +1,5 @@
+package com.govtax.taxmanager.Model;
+
 public class TaxBracket {
     private String bracketTier;
     private int MaxAmount;

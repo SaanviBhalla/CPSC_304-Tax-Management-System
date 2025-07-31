@@ -1,3 +1,5 @@
+package com.govtax.taxmanager.Model;
+
 public class TaxPayerHasResideInGoverns3 {
     private int tpID;
     private double income;

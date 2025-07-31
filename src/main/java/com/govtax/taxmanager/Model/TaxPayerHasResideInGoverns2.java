@@ -1,3 +1,5 @@
+package com.govtax.taxmanager.Model;
+
 public class TaxPayerHasResideInGoverns2 {
     private int taxFiledStatus;
     private double fine;

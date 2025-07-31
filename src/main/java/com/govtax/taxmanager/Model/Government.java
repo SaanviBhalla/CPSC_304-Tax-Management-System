@@ -3,10 +3,14 @@ package com.govtax.taxmanager.Model;
 public class Government {
     private String country;
     private float budget;
+    private String password;
 
-    public Government(String country, float budget) {
+    public Government(String country, float budget, String password) {
         this.country = country;
         this.budget = budget;
+        this.password = password;
+
+
     }
 
     public String getCountry() {

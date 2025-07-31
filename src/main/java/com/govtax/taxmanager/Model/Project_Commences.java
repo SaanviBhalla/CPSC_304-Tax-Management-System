@@ -1,4 +1,4 @@
-package com.govtax.taxmanager;
+package com.govtax.taxmanager.Model;
 
 import java.util.Date;
 

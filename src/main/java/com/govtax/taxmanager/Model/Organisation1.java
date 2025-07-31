@@ -1,4 +1,4 @@
-package com.govtax.taxmanager;
+package com.govtax.taxmanager.Model;
 
 public class Organisation1 {
         private int isTaxExempt;

@@ -2,11 +2,11 @@ package com.govtax.taxmanager.Model;
 
 public class TaxBracket {
     private String bracketTier;
-    private int MaxAmount;
+    private int maxAmount;
 
     public TaxBracket(String bracketTier, int maxAmount) {
         this.bracketTier = bracketTier;
-        this.MaxAmount = maxAmount;
+        this.maxAmount = maxAmount;
     }
 
     public String getBracketTier() {

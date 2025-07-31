@@ -19,6 +19,7 @@ INSERT INTO Government (country, Budget) VALUES ('Canada', 350000000000.00, 'Can
 INSERT INTO Government (country, Budget) VALUES ('USA', 4500000000000.00, 'USA123');
 INSERT INTO Government (country, Budget) VALUES ('Germany', 1500000000000.00, 'Germany123');
 INSERT INTO Government (country, Budget) VALUES ('France', 1200000000000.00, 'France123');
+
 INSERT INTO Government (country, Budget) VALUES ('Japan', 3000000000000.00, 'Japan123');
 
 

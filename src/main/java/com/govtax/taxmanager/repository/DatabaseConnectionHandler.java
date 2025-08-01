@@ -1,4 +1,6 @@
 package com.govtax.taxmanager.repository;
+import com.govtax.taxmanager.Model.Government;
+import com.govtax.taxmanager.Model.Project_Commences;
 import io.github.cdimascio.dotenv.Dotenv;
 
 import java.io.BufferedReader;
@@ -178,4 +180,58 @@ public class DatabaseConnectionHandler {
 
         return tableNames;
     }
+
+    public boolean getCanadaDashboard() {
+
+        if (this.connection == null) {
+            this.connect();
+        }
+
+        try {
+            // 1. Fetch Government
+            String govQuery = "SELECT * FROM Government WHERE country = 'Canada'";
+            ResultSet rs = this.connection.prepareStatement(govQuery).executeQuery();
+            Government gov = null;
+            if (rs.next()) {
+                gov = new Government(
+                        rs.getString("country"),
+                        rs.getFloat("Budget"),
+                        rs.getString("password")
+                );
+            }
+
+            // 2. Fetch Projects
+            List<Project_Commences> projects = new ArrayList<>();
+            List<Float> investments = new ArrayList<>();
+            String projQuery = """
+            SELECT pc.pID, pc.ManagerName, pc.StartDate, pc.EstEndDate,
+                   pc.InitialInvestment, pc.country,
+                   COALESCE(SUM(pr.Investment), 0) AS investment
+            FROM Project_Commences pc, 
+                 ProjectReport_Manages_Has pr
+            WHERE pc.pID = pr.pID
+              AND pc.country = 'Canada'
+        """;
+            ResultSet prs = this.connection.prepareStatement(projQuery).executeQuery();
+            while (prs.next()) {
+                Project_Commences proj = new Project_Commences(
+                        prs.getInt("pID"),
+                        prs.getString("ManagerName"),
+                        prs.getDate("StartDate"),
+                        prs.getDate("EstEndDate"),
+                        prs.getFloat("InitialInvestment"),
+                        prs.getString("country")
+                );
+                projects.add(proj);
+                investments.add(prs.getFloat("investment"));
+            }
+            return true;
+        } catch (Exception e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+            return false;
+        } finally {
+            this.close();
+        }
+    }
+
 }

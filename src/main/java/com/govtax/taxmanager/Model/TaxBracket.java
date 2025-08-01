@@ -9,6 +9,7 @@ public class TaxBracket {
         this.maxAmount = maxAmount;
     }
 
+
     public String getBracketTier() {
         return bracketTier;
     }

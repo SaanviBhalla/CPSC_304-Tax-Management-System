@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Government Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+        }
+        .left-panel, .right-panel {
+            border: 2px solid #000;
+            padding: 20px;
+            width: 45%;
+        }
+        .budget {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .progress-chart {
+            width: 550px;
+            height: 600px;
+            align-content: center;
+        }
+        .project-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .project-list li {
+            margin-bottom: 10px;
+        }
+        .action-buttons button {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1><center>Government of Canada</center></h1>
+<div class="container">
+    <!-- Left Panel -->
+    <div class="left-panel">
+        <div class="budget">Budget: $<span id="budget">0</span></div>
+        <canvas id="progressChart" class="progress-chart"></canvas>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+        <h3>Projects</h3>
+        <ul id="projectList" class="project-list">
+            <!-- Projects will be listed here -->
+        </ul>
+        <div class="action-buttons">
+            <button onclick="commenceProject()">Commence New Project</button>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js + JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const budgetData = {
+        country: 'Canada',
+        totalBudget: 350000000000, // 350B
+        projects: [
+            { id: 101, name: 'Healthcare Upgrade', investment: 100000000000 },
+            { id: 104, name: 'Education Reform', investment: 50000000000 },
+            { id: 106, name: 'Infrastructure', investment: 75000000000 }
+        ]
+    };
+
+    function renderBudgetChart(data) {
+        const totalSpent = data.projects.reduce((sum, p) => sum + p.investment, 0);
+        const remainingBudget = data.totalBudget - totalSpent;
+
+        const chartLabels = data.projects.map(p => p.name);
+        chartLabels.push('Remaining Budget');
+
+        const chartData = data.projects.map(p => p.investment);
+        chartData.push(remainingBudget);
+
+        const ctx = document.getElementById('progressChart').getContext('2d');
+
+        if (window.budgetChart) window.budgetChart.destroy();
+
+        window.budgetChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    data: chartData,
+                    backgroundColor: ['#4caf50', '#2196f3', '#ff9800', '#f44336']
+                }]
+            },
+            options: {
+                responsive: false,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: `Budget Breakdown for ${data.country}`
+                    }
+                }
+            }
+        });
+
+        document.getElementById('budget').textContent = data.totalBudget.toLocaleString();
+    }
+
+    function renderProjectLinks(projects) {
+        const list = document.getElementById('projectList');
+        list.innerHTML = '';
+        projects.forEach(project => {
+            const li = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = `project_report_${project.id}.html`; // Example
+            link.textContent = project.name;
+            link.target = "_blank";
+            li.appendChild(link);
+            list.appendChild(li);
+        });
+    }
+
+    function commenceProject() {
+        alert('Commence New Project functionality triggered.');
+    }
+
+    window.onload = () => {
+        renderBudgetChart(budgetData);
+        renderProjectLinks(budgetData.projects);
+    };
+</script>
+</body>
+</html>

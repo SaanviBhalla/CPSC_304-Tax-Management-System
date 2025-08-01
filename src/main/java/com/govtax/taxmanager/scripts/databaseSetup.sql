@@ -15,11 +15,11 @@ CREATE TABLE Government (
             password VARCHAR(15) default 'password123'
 );
 
-INSERT INTO Government (country, Budget) VALUES ('Canada', 350000000000.00, 'Canada123');
-INSERT INTO Government (country, Budget) VALUES ('USA', 4500000000000.00, 'USA123');
-INSERT INTO Government (country, Budget) VALUES ('Germany', 1500000000000.00, 'Germany123');
-INSERT INTO Government (country, Budget) VALUES ('France', 1200000000000.00, 'France123');
-INSERT INTO Government (country, Budget) VALUES ('Japan', 3000000000000.00, 'Japan123');
+INSERT INTO Government (country, Budget, password) VALUES ('Canada', 350000000000.00, 'Canada123');
+INSERT INTO Government (country, Budget, password)  VALUES ('USA', 4500000000000.00, 'USA123');
+INSERT INTO Government (country, Budget, password) VALUES ('Germany', 1500000000000.00, 'Germany123');
+INSERT INTO Government (country, Budget, password) VALUES ('France', 1200000000000.00, 'France123');
+INSERT INTO Government (country, Budget, password) VALUES ('Japan', 3000000000000.00, 'Japan123');
 
 
 

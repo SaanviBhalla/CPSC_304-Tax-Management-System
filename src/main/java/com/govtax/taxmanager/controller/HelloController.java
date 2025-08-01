@@ -1,9 +1,13 @@
 package com.govtax.taxmanager.controller;
 
+import com.govtax.taxmanager.TaxManagerApplication;
 import com.govtax.taxmanager.repository.DatabaseConnectionHandler;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 
 @RestController
@@ -12,5 +16,48 @@ public class HelloController {
     public String hello() {
         Dotenv dotenv = Dotenv.configure().directory("./src/main/java/com/govtax/taxmanager/.env").load();
         return dotenv.get("DB_USER");
+    }
+
+    @GetMapping("/getTableNames")
+    public String tables() {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        databaseConnectionHandler.connect();
+        StringBuilder string = new StringBuilder();
+        List<String> tables = databaseConnectionHandler.getTableNames();
+        for (String tableName : tables) {
+            string.append(tableName).append("\n");
+        }
+        return string.toString();
+    }
+
+    @PostMapping("/dropTables")
+    public String dropTables() {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        databaseConnectionHandler.connect();
+        try {
+            databaseConnectionHandler.dropTables();
+            databaseConnectionHandler.close();
+            return "All tables dropped successfully.";
+        } catch (Exception e) {
+            databaseConnectionHandler.close();
+            return "Error dropping tables: " + e.getMessage();
+        }
+    }
+
+    @PostMapping("/createTables")
+    public String createTables() {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        databaseConnectionHandler.connect();
+        try {
+            if (databaseConnectionHandler.initialize())
+            {
+                return "All tables created successfully.";
+            }
+
+            return "Tables already exist";
+        } catch (Exception e) {
+            databaseConnectionHandler.close();
+            return "Error dropping tables: " + e.getMessage();
+        }
     }
 }

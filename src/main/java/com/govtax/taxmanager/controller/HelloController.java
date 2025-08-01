@@ -60,4 +60,18 @@ public class HelloController {
             return "Error dropping tables: " + e.getMessage();
         }
     }
+
+    @PostMapping("/government/canada")
+    public String fetchCanadaDetails() {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        databaseConnectionHandler.connect();
+        try {
+            databaseConnectionHandler.getCanadaDashboard();
+            databaseConnectionHandler.close();
+            return "Canadian govt details fetched";
+        } catch (Exception e) {
+            databaseConnectionHandler.close();
+            return "Error fetching details: " + e.getMessage();
+        }
+    }
 }

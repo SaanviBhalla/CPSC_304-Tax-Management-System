@@ -1,0 +1,14 @@
+DROP TABLE IncomeTax_Gets_Pay        CASCADE CONSTRAINTS;
+DROP TABLE ProjectReport_Manages_Has CASCADE CONSTRAINTS;
+DROP TABLE Project_Commences         CASCADE CONSTRAINTS;
+DROP TABLE Organisation2             CASCADE CONSTRAINTS;
+DROP TABLE Organisation1             CASCADE CONSTRAINTS;
+DROP TABLE Individual2               CASCADE CONSTRAINTS;
+DROP TABLE Individual1               CASCADE CONSTRAINTS;
+DROP TABLE Assets_Have               CASCADE CONSTRAINTS;
+DROP TABLE TaxPayer_Has_ResideIn_Governs3 CASCADE CONSTRAINTS;
+DROP TABLE TaxPayer_Has_ResideIn_Governs2 CASCADE CONSTRAINTS;
+DROP TABLE TaxPayer_Has_ResideIn_Governs1 CASCADE CONSTRAINTS;
+DROP TABLE RegionType                CASCADE CONSTRAINTS;
+DROP TABLE Government                CASCADE CONSTRAINTS;
+DROP TABLE TaxBracket                CASCADE CONSTRAINTS;

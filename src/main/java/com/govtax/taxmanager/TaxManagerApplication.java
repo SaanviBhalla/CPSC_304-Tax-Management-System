@@ -1,5 +1,6 @@
 package com.govtax.taxmanager;
 
+import com.govtax.taxmanager.repository.DatabaseConnectionHandler;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

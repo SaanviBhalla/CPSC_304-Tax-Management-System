@@ -71,7 +71,7 @@ public class DatabaseConnectionHandler {
     }
 
     // Effects: Initializes the tables, only to be called once
-    public void initialize() {
+    public boolean initialize() {
         if (connection != null) {
             this.connect();
         }
@@ -79,7 +79,7 @@ public class DatabaseConnectionHandler {
         try {
             if (checkIfTablesExist()) {
                 System.out.println("Tables already exist");
-                return;
+                return false;
             }
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " " + e.getMessage());
@@ -87,6 +87,7 @@ public class DatabaseConnectionHandler {
         this.createTables();
         System.out.println("tables created and initialized");
         this.close();
+        return true;
     }
 
     private void createTables() {

@@ -49,8 +49,12 @@ public class HelloController {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
         databaseConnectionHandler.connect();
         try {
-            databaseConnectionHandler.initialize();
-            return "All tables dropped successfully.";
+            if (databaseConnectionHandler.initialize())
+            {
+                return "All tables created successfully.";
+            }
+
+            return "Tables already exist";
         } catch (Exception e) {
             databaseConnectionHandler.close();
             return "Error dropping tables: " + e.getMessage();

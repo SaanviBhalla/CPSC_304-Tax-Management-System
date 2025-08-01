@@ -136,6 +136,7 @@ public class DatabaseConnectionHandler {
                 }
             }
 
+
             System.out.println("Table(s) created successfully.");
         } catch (IOException e) {
             System.out.println(DatabaseConnectionHandler.sqlFilePath);

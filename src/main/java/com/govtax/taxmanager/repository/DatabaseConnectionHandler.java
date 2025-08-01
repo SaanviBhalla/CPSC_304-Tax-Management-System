@@ -179,4 +179,9 @@ public class DatabaseConnectionHandler {
 
         return tableNames;
     }
+
+    public void dropAndRepopulate() {
+        this.dropTables();
+        this.createTables();
+    }
 }

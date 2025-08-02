@@ -61,17 +61,25 @@ public class HelloController {
         }
     }
 
-    @PostMapping("/government/canada")
-    public String fetchCanadaDetails() {
+//    @PostMapping("/government")
+//    public String fetchDetails() {
+//        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+//        databaseConnectionHandler.connect();
+//        try {
+//            databaseConnectionHandler.getDashboard(country);
+//            databaseConnectionHandler.close();
+//            return "Govt details fetched";
+//        } catch (Exception e) {
+//            databaseConnectionHandler.close();
+//            return "Error fetching details: " + e.getMessage();
+//        }
+//    }
+
+    @PostMapping("/reset")
+    public String resetDatabase() {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
         databaseConnectionHandler.connect();
-        try {
-            databaseConnectionHandler.getCanadaDashboard();
-            databaseConnectionHandler.close();
-            return "Canadian govt details fetched";
-        } catch (Exception e) {
-            databaseConnectionHandler.close();
-            return "Error fetching details: " + e.getMessage();
-        }
+        databaseConnectionHandler.dropAndRepopulate();
+        return "Database has been reset. Dropping all tables and repopulating them with initial data.";
     }
 }

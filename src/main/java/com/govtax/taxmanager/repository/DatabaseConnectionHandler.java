@@ -10,6 +10,8 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.json.JSONObject;
+
 public class DatabaseConnectionHandler {
     private static final Dotenv dotenv = Dotenv.configure()
         .directory("./src/main/java/com/govtax/taxmanager/.env")
@@ -182,15 +184,15 @@ public class DatabaseConnectionHandler {
         return tableNames;
     }
 
-    public boolean getCanadaDashboard() {
-
+    public boolean getDashboard(String country) {
+        JSONObject json = new JSONObject();
         if (this.connection == null) {
             this.connect();
         }
 
         try {
             // 1. Fetch Government
-            String govQuery = "SELECT * FROM Government WHERE country = 'Canada'";
+            String govQuery = String.format("SELECT * FROM Government WHERE country = %s", country);
             ResultSet rs = this.connection.prepareStatement(govQuery).executeQuery();
             Government gov = null;
             if (rs.next()) {
@@ -204,7 +206,7 @@ public class DatabaseConnectionHandler {
             // 2. Fetch Projects
             List<Project_Commences> projects = new ArrayList<>();
             List<Float> investments = new ArrayList<>();
-            String projQuery = """
+            String projQuery = String.format("""
                     SELECT pc.pID,
                    pc.ManagerName,
                    pc.StartDate,
@@ -215,9 +217,9 @@ public class DatabaseConnectionHandler {
             FROM Project_Commences pc,
                  ProjectReport_Manages_Has pr
             WHERE pc.pID = pr.pID
-              AND pc.country = 'Canada'
+              AND pc.country = '%s'
             group by pc.pID, pc.ManagerName, pc.StartDate, pc.EstEndDate,
-                     pc.InitialInvestment, pc.country""";
+                     pc.InitialInvestment, pc.country""", country);
             ResultSet prs = this.connection.prepareStatement(projQuery).executeQuery();
             while (prs.next()) {
                 Project_Commences proj = new Project_Commences(

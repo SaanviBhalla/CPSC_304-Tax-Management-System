@@ -138,6 +138,7 @@ public class DatabaseConnectionHandler {
                 }
             }
 
+
             System.out.println("Table(s) created successfully.");
         } catch (IOException e) {
             System.out.println(DatabaseConnectionHandler.sqlFilePath);
@@ -238,5 +239,9 @@ public class DatabaseConnectionHandler {
             this.close();
         }
     }
-
+  
+    public void dropAndRepopulate() {
+        this.dropTables();
+        this.createTables();
+    }
 }

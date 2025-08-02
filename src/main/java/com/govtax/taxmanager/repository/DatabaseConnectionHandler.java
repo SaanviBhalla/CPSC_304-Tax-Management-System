@@ -204,14 +204,19 @@ public class DatabaseConnectionHandler {
             List<Project_Commences> projects = new ArrayList<>();
             List<Float> investments = new ArrayList<>();
             String projQuery = """
-            SELECT pc.pID, pc.ManagerName, pc.StartDate, pc.EstEndDate,
-                   pc.InitialInvestment, pc.country,
-                   COALESCE(SUM(pr.Investment), 0) AS investment
-            FROM Project_Commences pc, 
+                    SELECT pc.pID,
+                   pc.ManagerName,
+                   pc.StartDate,
+                   pc.EstEndDate,
+                   pc.InitialInvestment,
+                   pc.country,
+                   (pc.InitialInvestment + COALESCE(SUM(pr.Investment), 0)) AS totalInvestment
+            FROM Project_Commences pc,
                  ProjectReport_Manages_Has pr
             WHERE pc.pID = pr.pID
               AND pc.country = 'Canada'
-        """;
+            group by pc.pID, pc.ManagerName, pc.StartDate, pc.EstEndDate,
+                     pc.InitialInvestment, pc.country""";
             ResultSet prs = this.connection.prepareStatement(projQuery).executeQuery();
             while (prs.next()) {
                 Project_Commences proj = new Project_Commences(

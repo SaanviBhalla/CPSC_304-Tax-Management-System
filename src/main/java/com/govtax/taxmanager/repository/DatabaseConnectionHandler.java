@@ -240,6 +240,8 @@ public class DatabaseConnectionHandler {
         }
     }
   
+
+
     public void dropAndRepopulate() {
         this.dropTables();
         this.createTables();

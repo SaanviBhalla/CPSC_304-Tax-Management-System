@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reset Database</title>
+    <script>
+        function resetDatabase() {
+            fetch('/project/reset', {
+                method: 'POST'
+            })
+                .then(response => response.text())
+                .then(data => alert(data))
+                .catch(error => alert('Error: ' + error));
+        }
+    </script>
+</head>
+<body>
+<h1>Reset Database</h1>
+<button onclick="resetDatabase()">Drop and Repopulate</button>
+</body>
+</html>

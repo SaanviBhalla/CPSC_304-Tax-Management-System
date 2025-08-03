@@ -4,6 +4,10 @@ import com.govtax.taxmanager.TaxManagerApplication;
 import com.govtax.taxmanager.repository.DatabaseConnectionHandler;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -107,8 +111,4 @@ public class HelloController {
             return "Insert failed!";
         }
     }
-
-
-
-
 }

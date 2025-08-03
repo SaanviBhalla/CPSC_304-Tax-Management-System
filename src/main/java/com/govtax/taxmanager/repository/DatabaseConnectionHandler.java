@@ -1,4 +1,7 @@
 package com.govtax.taxmanager.repository;
+import com.fasterxml.jackson.databind.util.JSONPObject;
+import com.govtax.taxmanager.Model.Government;
+import com.govtax.taxmanager.Model.Project_Commences;
 import io.github.cdimascio.dotenv.Dotenv;
 
 import java.io.BufferedReader;
@@ -9,6 +12,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class DatabaseConnectionHandler {
     private static final Dotenv dotenv = Dotenv.configure()
@@ -282,7 +288,70 @@ public class DatabaseConnectionHandler {
         }
     }
 
+    public JSONObject getDashboard(String country) {
+        if (this.connection == null) {
+            this.connect();
+        }
 
+        try {
+            // 1. Fetch Government
+            String govQuery = "SELECT * FROM Government WHERE country =  ?";
+            PreparedStatement ps = this.connection.prepareStatement(govQuery);
+            ps.setString(1, country);
+            ResultSet rs = ps.executeQuery();
+            JSONObject data = null;
+            if (rs.next()) {
+                data = new JSONObject();
+                data.put("name", country);
+                data.put("budget", rs.getFloat("Budget") );
+            } else {
+                return null;
+            }
 
+            // 2. Fetch Projects
+            List<JSONObject> projects = new ArrayList<>();
+            JSONArray projectsArray = new JSONArray();
+            String projQuery = """
+                    SELECT pc.pID,
+                   pc.ManagerName,
+                   pc.StartDate,
+                   pc.EstEndDate,
+                   pc.InitialInvestment,
+                   pc.country,
+                   (pc.InitialInvestment + COALESCE(SUM(pr.Investment), 0)) AS totalInvestment
+            FROM Project_Commences pc,
+                 ProjectReport_Manages_Has pr
+            WHERE pc.pID = pr.pID
+              AND pc.country = ? 
+            group by pc.pID, pc.ManagerName, pc.StartDate, pc.EstEndDate,
+                     pc.InitialInvestment, pc.country
+                     """;
+            PreparedStatement preparedStatement = this.connection.prepareStatement(projQuery);
+            preparedStatement.setString(1, country);
+            ResultSet prs = preparedStatement.executeQuery();
+            while (prs.next()) {
+                JSONObject proj = new JSONObject();
+                proj.put("pID", prs.getInt("pID"));
+                proj.put("ManagerName", prs.getString("ManagerName"));
+                proj.put("StartDate", prs.getDate("StartDate"));
+                proj.put("EstEndDate", prs.getDate("EstEndDate"));
+                proj.put("InitialInvestment", prs.getFloat("InitialInvestment"));
+                proj.put("country", prs.getString("country"));
+                proj.put("totalInvestment", prs.getFloat("totalInvestment"));
+                projectsArray.put(proj);
+            }
+            data.put("projects", projectsArray);
+            return data;
+        } catch (Exception e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+            return null;
+        } finally {
+            this.close();
+        }
+    }
 
+    public void dropAndRepopulate() {
+        this.dropTables();
+        this.createTables();
+    }
 }

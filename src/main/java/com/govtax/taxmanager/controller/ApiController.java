@@ -1,0 +1,28 @@
+package com.govtax.taxmanager.controller;
+
+import com.govtax.taxmanager.TaxManagerApplication;
+import com.govtax.taxmanager.repository.DatabaseConnectionHandler;
+import io.github.cdimascio.dotenv.Dotenv;
+import org.json.JSONObject;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+@RestController
+@RequestMapping("/api")
+public class ApiController {
+
+    @GetMapping("/government/{country}")
+    public String fetchGovernment(@PathVariable("country") String country) {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        System.out.println(country);
+        databaseConnectionHandler.connect();
+        try {
+            JSONObject results = databaseConnectionHandler.getDashboard(country);
+            System.out.println(results.toString());
+            return results.toString();
+        } catch (Exception e) {
+            databaseConnectionHandler.close();
+            return "Error fetching details: " + e.getMessage();
+        }
+    }
+}

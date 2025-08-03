@@ -65,6 +65,60 @@ public class HelloController {
         }
     }
 
+
+//    @PostMapping("/government")
+//    public String fetchDetails() {
+//        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+//        databaseConnectionHandler.connect();
+//        try {
+//            databaseConnectionHandler.getDashboard(country);
+//            databaseConnectionHandler.close();
+//            return "Govt details fetched";
+//        } catch (Exception e) {
+//            databaseConnectionHandler.close();
+//            return "Error fetching details: " + e.getMessage();
+//        }
+//    }
+
+    @PostMapping("/reset")
+    public String resetDatabase() {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        databaseConnectionHandler.connect();
+        databaseConnectionHandler.dropAndRepopulate();
+        return "Database has been reset. Dropping all tables and repopulating them with initial data.";
+    }
+
+    @GetMapping("/getColumns")
+    public List<String> getColumns(String tableName) {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        databaseConnectionHandler.connect();
+        List<String> columns = null;
+        try {
+            columns = databaseConnectionHandler.getColumnNames(tableName);
+            databaseConnectionHandler.close();
+            return columns;
+        } catch (Exception e) {
+            databaseConnectionHandler.close();
+//            return "Error retrieving column names: " + e.getMessage();
+        }
+        return columns;
+    }
+
+    @GetMapping("/getData")
+    public List<String> getData(String tableName, String columns) {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        databaseConnectionHandler.connect();
+        List<String> data = null;
+        try {
+            data = databaseConnectionHandler.getDataForColumns(tableName, columns.split(","));
+            databaseConnectionHandler.close();
+        } catch (Exception e) {
+            databaseConnectionHandler.close();
+        }
+        return data;
+    }
+  
+  
 //    @GetMapping("/taxBracket")
 //    public String taxBracket() {
 //        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -110,5 +164,4 @@ public class HelloController {
         } else {
             return "Insert failed!";
         }
-    }
 }

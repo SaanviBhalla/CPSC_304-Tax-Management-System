@@ -13,12 +13,20 @@
         .dropdown-container {
             margin-bottom: 20px;
         }
-        pre {
-            background-color: #f8f9fa;
-            padding: 10px;
-            border-radius: 5px;
-            max-height: 300px;
-            overflow-y: auto;
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
         }
     </style>
 </head>
@@ -45,7 +53,7 @@
 
     <!-- Results Area -->
     <h5>Results:</h5>
-    <pre id="result">Select a table and columns to view data here...</pre>
+    <div id="result"></div>
 </div>
 
 <!-- Bootstrap JS -->
@@ -100,9 +108,25 @@
         const data = await response.json();
         const resultArea = document.getElementById('result');
         if (data.length === 0) {
-            resultArea.innerText = 'No data found for selected columns.';
+            resultArea.innerHTML = 'No data found for selected columns.';
         } else {
-            resultArea.innerText = data.join('\n');
+            // Create a table for the results
+            let tableHtml = '<table><thead><tr>';
+            // Add headers
+            columns.forEach(column => {
+                tableHtml += `<th>${column}</th>`;
+            });
+            tableHtml += '</tr></thead><tbody>';
+            // Add rows
+            data.forEach(row => {
+                tableHtml += '<tr>';
+                row.split(' | ').forEach(cell => {
+                    tableHtml += `<td>${cell}</td>`;
+                });
+                tableHtml += '</tr>';
+            });
+            tableHtml += '</tbody></table>';
+            resultArea.innerHTML = tableHtml;
         }
     }
 

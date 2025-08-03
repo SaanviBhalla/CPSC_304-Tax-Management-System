@@ -3,11 +3,12 @@ package com.govtax.taxmanager.controller;
 import com.govtax.taxmanager.TaxManagerApplication;
 import com.govtax.taxmanager.repository.DatabaseConnectionHandler;
 import io.github.cdimascio.dotenv.Dotenv;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 
 @RestController
@@ -49,8 +50,7 @@ public class HelloController {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
         databaseConnectionHandler.connect();
         try {
-            if (databaseConnectionHandler.initialize())
-            {
+            if (databaseConnectionHandler.initialize()) {
                 return "All tables created successfully.";
             }
 
@@ -60,4 +60,55 @@ public class HelloController {
             return "Error dropping tables: " + e.getMessage();
         }
     }
+
+//    @GetMapping("/taxBracket")
+//    public String taxBracket() {
+//        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+//        databaseConnectionHandler.connect();
+//        StringBuilder string = new StringBuilder();
+//        List<String> bracket = databaseConnectionHandler.taxBracket();
+//        for (String tableName : bracket) {
+//            string.append(tableName).append("\n");
+//        }
+//        return string.toString();
+//    }
+
+
+    @GetMapping("/filter/taxFiled")
+    public List<Map<String, Object>> getTaxFiled() {
+        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
+        dbHandler.connect();
+        return dbHandler.getTaxPayersByStatus(1);
+    }
+
+    @GetMapping("/filter/taxNotFiled")
+    public List<Map<String, Object>> getTaxNotFiled() {
+        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
+        dbHandler.connect();
+        return dbHandler.getTaxPayersByStatus(0);
+    }
+
+    @PostMapping("/insertTaxPayer")
+    public String insertTaxPayer(
+            @RequestParam int tpID,
+            @RequestParam double income,
+            @RequestParam String name,
+            @RequestParam int taxFiledStatus,
+            @RequestParam String tier,
+            @RequestParam double incomePercent
+    ) {
+        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
+        dbHandler.connect();
+
+        boolean success = dbHandler.insertTaxPayer(tpID, income, name, taxFiledStatus, tier, incomePercent);
+        if (success) {
+            return "Insert successful!";
+        } else {
+            return "Insert failed!";
+        }
+    }
+
+
+
+
 }

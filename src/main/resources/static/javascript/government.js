@@ -1,0 +1,106 @@
+async function fetchBudgetData(country) {
+    if (!country) {
+        console.error('Country parameter is required');
+        return null;
+    }
+    try {
+        const response = await fetch(`http://localhost:8080/api/government/${country}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        if (!response.ok) {
+            console.error(`HTTP error! status: ${response.status}`);
+            return null;
+        }
+        const data = await response.json();
+        if (!data || typeof data !== 'object') {
+            console.error('Malformed response data:', data);
+            return null;
+        }
+        console.log('Government data retrieved', data);
+        return data;
+    } catch (error) {
+        console.error('Error fetching data:', error)
+        return null;
+    }
+}
+// Usage: call fetchBudgetData inside an async function or handle the returned Promise
+function renderBudgetChart(data) {
+    if (!data || !Array.isArray(data.projects) || data.projects.length === 0) {
+        console.error('Invalid or empty project data:', data);
+        return;
+    }
+
+    const totalSpent = data.projects.reduce((sum, p) => sum + p.totalInvestment, 0);
+    const remainingBudget = data.budget - totalSpent;
+
+    const chartLabels = data.projects.map(p => p.name);
+    chartLabels.push('Remaining Budget');
+
+    const chartData = data.projects.map(p => p.totalInvestment || 0);
+    chartData.push(remainingBudget);
+
+    const ctx = document.getElementById('progressChart')?.getContext('2d');
+    if (!ctx) {
+        console.error('Canvas element not found or invalid.');
+        return;
+    }
+
+    if (window.budgetChart) window.budgetChart.destroy();
+
+    window.budgetChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                data: chartData,
+                backgroundColor: ['#4caf50', '#2196f3', '#ff9800', '#f44336']
+            }]
+        },
+        options: {
+            responsive: false,
+            maintainAspectRatio: false,
+            plugins: {
+                title: {
+                    display: true,
+                    text: `Budget Breakdown for ${data.name || 'Unknown'}`
+                }
+            }
+        }
+    });
+
+    document.getElementById('budget').textContent = data.budget.toString();
+}
+
+function renderProjectLinks(projects) {
+    const list = document.getElementById('projectList');
+    list.innerHTML = '';
+    projects.forEach(project => {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `project_report_${project.pID}.html`;
+        // link.textContent = project.name;
+        // link.target = "_blank";
+        li.appendChild(link);
+        list.appendChild(li);
+    });
+}
+
+function commenceProject() {
+    alert('Commence New Project functionality triggered.');
+}
+
+window.onload = async () => {
+    const budgetData = await fetchBudgetData(country);
+
+    if (budgetData) {
+        renderBudgetChart(budgetData);
+        renderProjectLinks(budgetData.projects);
+    } else {
+        console.error('Failed to fetch or render budget data.');
+    }
+};
+
+const country = "Canada" // Hardcoded to be changed

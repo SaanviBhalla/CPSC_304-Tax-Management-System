@@ -1,4 +1,5 @@
 package com.govtax.taxmanager.repository;
+import com.fasterxml.jackson.databind.util.JSONPObject;
 import com.govtax.taxmanager.Model.Government;
 import com.govtax.taxmanager.Model.Project_Commences;
 import io.github.cdimascio.dotenv.Dotenv;
@@ -9,6 +10,9 @@ import java.io.IOException;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class DatabaseConnectionHandler {
     private static final Dotenv dotenv = Dotenv.configure()
@@ -182,28 +186,29 @@ public class DatabaseConnectionHandler {
         return tableNames;
     }
 
-    public boolean getCanadaDashboard() {
-
+    public JSONObject getDashboard(String country) {
         if (this.connection == null) {
             this.connect();
         }
 
         try {
             // 1. Fetch Government
-            String govQuery = "SELECT * FROM Government WHERE country = 'Canada'";
-            ResultSet rs = this.connection.prepareStatement(govQuery).executeQuery();
-            Government gov = null;
+            String govQuery = "SELECT * FROM Government WHERE country =  ?";
+            PreparedStatement ps = this.connection.prepareStatement(govQuery);
+            ps.setString(1, country);
+            ResultSet rs = ps.executeQuery();
+            JSONObject data = null;
             if (rs.next()) {
-                gov = new Government(
-                        rs.getString("country"),
-                        rs.getFloat("Budget"),
-                        rs.getString("password")
-                );
+                data = new JSONObject();
+                data.put("name", country);
+                data.put("budget", rs.getFloat("Budget") );
+            } else {
+                return null;
             }
 
             // 2. Fetch Projects
-            List<Project_Commences> projects = new ArrayList<>();
-            List<Float> investments = new ArrayList<>();
+            List<JSONObject> projects = new ArrayList<>();
+            JSONArray projectsArray = new JSONArray();
             String projQuery = """
                     SELECT pc.pID,
                    pc.ManagerName,
@@ -215,26 +220,29 @@ public class DatabaseConnectionHandler {
             FROM Project_Commences pc,
                  ProjectReport_Manages_Has pr
             WHERE pc.pID = pr.pID
-              AND pc.country = 'Canada'
+              AND pc.country = ? 
             group by pc.pID, pc.ManagerName, pc.StartDate, pc.EstEndDate,
-                     pc.InitialInvestment, pc.country""";
-            ResultSet prs = this.connection.prepareStatement(projQuery).executeQuery();
+                     pc.InitialInvestment, pc.country
+                     """;
+            PreparedStatement preparedStatement = this.connection.prepareStatement(projQuery);
+            preparedStatement.setString(1, country);
+            ResultSet prs = preparedStatement.executeQuery();
             while (prs.next()) {
-                Project_Commences proj = new Project_Commences(
-                        prs.getInt("pID"),
-                        prs.getString("ManagerName"),
-                        prs.getDate("StartDate"),
-                        prs.getDate("EstEndDate"),
-                        prs.getFloat("InitialInvestment"),
-                        prs.getString("country")
-                );
-                projects.add(proj);
-                investments.add(prs.getFloat("investment"));
+                JSONObject proj = new JSONObject();
+                proj.put("pID", prs.getInt("pID"));
+                proj.put("ManagerName", prs.getString("ManagerName"));
+                proj.put("StartDate", prs.getDate("StartDate"));
+                proj.put("EstEndDate", prs.getDate("EstEndDate"));
+                proj.put("InitialInvestment", prs.getFloat("InitialInvestment"));
+                proj.put("country", prs.getString("country"));
+                proj.put("totalInvestment", prs.getFloat("totalInvestment"));
+                projectsArray.put(proj);
             }
-            return true;
+            data.put("projects", projectsArray);
+            return data;
         } catch (Exception e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
-            return false;
+            return null;
         } finally {
             this.close();
         }

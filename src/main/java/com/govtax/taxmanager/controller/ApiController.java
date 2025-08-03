@@ -6,6 +6,7 @@ import io.github.cdimascio.dotenv.Dotenv;
 import org.json.JSONObject;
 import org.springframework.web.bind.annotation.*;
 
+import java.sql.SQLException;
 import java.util.List;
 @RestController
 @RequestMapping("/api")
@@ -23,6 +24,18 @@ public class ApiController {
         } catch (Exception e) {
             databaseConnectionHandler.close();
             return "Error fetching details: " + e.getMessage();
+        }
+    }
+
+    @GetMapping("/displayTable")
+    public String displayTable(String tableName) {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        try {
+            JSONObject results = databaseConnectionHandler.displayTable(tableName);
+            System.out.println(results.toString());
+            return results.toString();
+        } catch (SQLException e) {
+            return "ERROR: " + e.getMessage();
         }
     }
 }

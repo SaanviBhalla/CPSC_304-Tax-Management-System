@@ -170,6 +170,9 @@ public class DatabaseConnectionHandler {
 
     // Effects: gets the table names from the database. ONLY FOR TESTING
     public List<String> getTableNames() {
+        if (this.connection == null) {
+            this.connect();
+        }
         List<String> tableNames = new ArrayList<>();
         try {
             if (this.connection == null) {
@@ -394,4 +397,28 @@ public class DatabaseConnectionHandler {
         }
         return results;
     }
+
+    public JSONObject displayTable(String tableName) throws SQLException {
+        if (this.connection == null) {
+            this.connect();
+        }
+        JSONObject data = new JSONObject();
+        String query = "SELECT * FROM " + tableName;
+        Statement statement = this.connection.createStatement();
+        ResultSet prs = statement.executeQuery(query);
+        JSONArray rows = new JSONArray();
+        List<String> columns = getColumnNames(tableName);
+        while (prs.next()) {
+            JSONObject row = new JSONObject();
+            for (String col : columns) {
+                row.put(col, prs.getObject(col));
+            }
+            rows.put(row);
+        }
+        data.put("columnNames", columns);
+        data.put("rows", rows);
+        this.close();
+        return data;
+    }
+
 }

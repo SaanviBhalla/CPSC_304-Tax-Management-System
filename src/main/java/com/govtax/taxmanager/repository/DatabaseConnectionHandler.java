@@ -1,4 +1,5 @@
 package com.govtax.taxmanager.repository;
+import com.fasterxml.jackson.databind.util.JSONPObject;
 import com.govtax.taxmanager.Model.Government;
 import com.govtax.taxmanager.Model.Project_Commences;
 import io.github.cdimascio.dotenv.Dotenv;
@@ -8,14 +9,19 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import org.json.JSONObject;
 
 public class DatabaseConnectionHandler {
     private static final Dotenv dotenv = Dotenv.configure()
-        .directory("./src/main/java/com/govtax/taxmanager/.env")
-        .load();
+            .directory("./src/main/java/com/govtax/taxmanager/.env")
+            .load();
 
     private static final String ORACLE_URL = "jdbc:oracle:thin:@dbhost.students.cs.ubc.ca:1522:stu";
     private static final String EXCEPTION_TAG = "[EXCEPTION]";
@@ -67,7 +73,7 @@ public class DatabaseConnectionHandler {
     }
 
     private void rollbackConnection() {
-        try  {
+        try {
             connection.rollback();
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " " + e.getMessage());
@@ -157,7 +163,7 @@ public class DatabaseConnectionHandler {
             this.connect();
         }
         DatabaseMetaData metaData = this.connection.getMetaData();
-        try (ResultSet tables = metaData.getTables(null, this.connection.getSchema(), null, new String[] {"TABLE"})) {
+        try (ResultSet tables = metaData.getTables(null, this.connection.getSchema(), null, new String[]{"TABLE"})) {
             return tables.next();
         }
     }
@@ -171,7 +177,7 @@ public class DatabaseConnectionHandler {
                 System.out.println("reconnected");
             }
             DatabaseMetaData metaData = this.connection.getMetaData();
-            try (ResultSet tables = metaData.getTables(null, this.connection.getSchema(), null, new String[] {"TABLE"})) {
+            try (ResultSet tables = metaData.getTables(null, this.connection.getSchema(), null, new String[]{"TABLE"})) {
                 while (tables.next()) {
                     tableNames.add(tables.getString("TABLE_NAME"));
                 }
@@ -184,29 +190,130 @@ public class DatabaseConnectionHandler {
         return tableNames;
     }
 
-    public boolean getDashboard(String country) {
-        JSONObject json = new JSONObject();
+//    public List<String> taxBracket() {
+//        List<String> taxBrackets = new ArrayList<>();
+//        try {
+//            if (this.connection == null) {
+//                this.connect();
+//            }
+//            String query = "SELECT BRACKETTIER, MAXAMOUNT FROM TAXBRACKET";
+//            try (Statement stmt = connection.createStatement();
+//                 ResultSet rs = stmt.executeQuery(query)) {
+//                while (rs.next()) {
+//                    String bracketTier = rs.getString("bracket_tier");
+//                    int maxAmount = rs.getInt("max_amount");
+//                    taxBrackets.add(bracketTier + ": " + maxAmount);
+//                }
+//            }
+//        } catch (SQLException e) {
+//            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+//        }
+//        return taxBrackets;
+//    }
+
+    public List<String> taxPayerHasResideInGoverns3() {
+        List<String> taxPayerHasResideInGoverns3 = new ArrayList<>();
+        try {
+            if (this.connection == null) {
+                this.connect();
+            }
+            String query = "SELECT * FROM TAXPAYER_HAS_RESIDEIN_GOVERNS3";
+            try (Statement stmt = connection.createStatement();
+                 ResultSet rs = stmt.executeQuery(query)) {
+                while (rs.next()) {
+                    String tpID = rs.getString("tpID");
+                    String income = rs.getString("income");
+                    String name = rs.getString("name");
+                    int taxFiledStatus = rs.getInt("taxFiledStatus");
+                    String tier = rs.getString("tier");
+                    double incomePercent = rs.getDouble("incomePercent");
+                    String country = rs.getString("country");
+                    taxPayerHasResideInGoverns3.add(tpID + ": " + income + ", " + name + ", "
+                            + taxFiledStatus + ", " + tier + ", " + incomePercent + ", " + country);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+        }
+        return taxPayerHasResideInGoverns3;
+    }
+
+
+    public List<Map<String, Object>> getTaxPayersByStatus(int status) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        try {
+            if (this.connection == null) {
+                this.connect();
+            }
+            String query = "SELECT tpID, Name, Income, TaxFiledStatus " +
+                    "FROM TaxPayer_Has_ResideIn_Governs3 " +
+                    "WHERE TaxFiledStatus = " + status;
+            PreparedStatement ps = connection.prepareStatement(query);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                Map<String, Object> row = new HashMap<>();
+                row.put("tpID", rs.getInt("tpID"));
+                row.put("Name", rs.getString("Name"));
+                row.put("Income", rs.getFloat("Income"));
+                row.put("TaxFiledStatus", rs.getInt("TaxFiledStatus"));
+                result.add(row);
+            }
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+        }
+        this.close();
+        return result;
+    }
+
+    public boolean insertTaxPayer(int tpID, double income, String name, int taxFiledStatus,
+                                  String tier, double incomePercent) {
+        try {
+            if (this.connection == null) {
+                this.connect();
+            }
+            String query = "INSERT INTO TaxPayer_Has_ResideIn_Governs3 " +
+                    "(tpID, Income, Name, TaxFiledStatus, tier, IncomePercent) VALUES (" +
+                    tpID + ", " +
+                    income + ", '" +
+                    name + "', " +
+                    taxFiledStatus + ", '" +
+                    tier + "', " +
+                    incomePercent + ")";
+            try (Statement stmt = connection.createStatement()) {
+                int rows = stmt.executeUpdate(query);
+                return rows > 0;
+            }
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public JSONObject getDashboard(String country) {
         if (this.connection == null) {
             this.connect();
         }
 
         try {
             // 1. Fetch Government
-            String govQuery = String.format("SELECT * FROM Government WHERE country = %s", country);
-            ResultSet rs = this.connection.prepareStatement(govQuery).executeQuery();
-            Government gov = null;
+            String govQuery = "SELECT * FROM Government WHERE country =  ?";
+            PreparedStatement ps = this.connection.prepareStatement(govQuery);
+            ps.setString(1, country);
+            ResultSet rs = ps.executeQuery();
+            JSONObject data = null;
             if (rs.next()) {
-                gov = new Government(
-                        rs.getString("country"),
-                        rs.getFloat("Budget"),
-                        rs.getString("password")
-                );
+                data = new JSONObject();
+                data.put("name", country);
+                data.put("budget", rs.getFloat("Budget") );
+            } else {
+                return null;
             }
 
             // 2. Fetch Projects
-            List<Project_Commences> projects = new ArrayList<>();
-            List<Float> investments = new ArrayList<>();
-            String projQuery = String.format("""
+            List<JSONObject> projects = new ArrayList<>();
+            JSONArray projectsArray = new JSONArray();
+            String projQuery = """
                     SELECT pc.pID,
                    pc.ManagerName,
                    pc.StartDate,
@@ -217,32 +324,33 @@ public class DatabaseConnectionHandler {
             FROM Project_Commences pc,
                  ProjectReport_Manages_Has pr
             WHERE pc.pID = pr.pID
-              AND pc.country = '%s'
+              AND pc.country = ? 
             group by pc.pID, pc.ManagerName, pc.StartDate, pc.EstEndDate,
-                     pc.InitialInvestment, pc.country""", country);
-            ResultSet prs = this.connection.prepareStatement(projQuery).executeQuery();
+                     pc.InitialInvestment, pc.country
+                     """;
+            PreparedStatement preparedStatement = this.connection.prepareStatement(projQuery);
+            preparedStatement.setString(1, country);
+            ResultSet prs = preparedStatement.executeQuery();
             while (prs.next()) {
-                Project_Commences proj = new Project_Commences(
-                        prs.getInt("pID"),
-                        prs.getString("ManagerName"),
-                        prs.getDate("StartDate"),
-                        prs.getDate("EstEndDate"),
-                        prs.getFloat("InitialInvestment"),
-                        prs.getString("country")
-                );
-                projects.add(proj);
-                investments.add(prs.getFloat("investment"));
+                JSONObject proj = new JSONObject();
+                proj.put("pID", prs.getInt("pID"));
+                proj.put("ManagerName", prs.getString("ManagerName"));
+                proj.put("StartDate", prs.getDate("StartDate"));
+                proj.put("EstEndDate", prs.getDate("EstEndDate"));
+                proj.put("InitialInvestment", prs.getFloat("InitialInvestment"));
+                proj.put("country", prs.getString("country"));
+                proj.put("totalInvestment", prs.getFloat("totalInvestment"));
+                projectsArray.put(proj);
             }
-            return true;
+            data.put("projects", projectsArray);
+            return data;
         } catch (Exception e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
-            return false;
+            return null;
         } finally {
             this.close();
         }
     }
-  
-
 
     public void dropAndRepopulate() {
         this.dropTables();

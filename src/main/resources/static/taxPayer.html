@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Button Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            padding: 40px 20px 20px 20px;
+        }
+
+        h3 {
+            margin: 0 0 40px 0;
+            font-size: 32px;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: space-evenly;
+            margin-top: 40px;
+        }
+
+        .action-btn {
+            padding: 10px 24px;
+            border: 2px solid black;
+            background-color: lightgray;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #f9f9f9;
+            min-width: 140px;
+            box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 6px;
+        }
+
+        .dropdown-content button {
+            width: 100%;
+            padding: 8px 14px;
+            border: none;
+            background-color: white;
+            cursor: pointer;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .dropdown-content button:hover {
+            background-color: #ddd;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        #result {
+            margin-top: 40px;
+            padding: 20px;
+            border: 1px solid black;
+            border-radius: 8px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            background-color: #f5f5f5;
+        }
+
+        #result p {
+            margin: 5px 0;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h3>Hello user, what would you like to do today?</h3>
+    <div class="button-container">
+        <button class="action-btn" onclick="window.location.href='insert.html'">Insert</button>
+        <button class="action-btn" onclick="window.location.href='update.html'">Update</button>
+        <button class="action-btn" onclick="window.location.href='delete.html'">Delete</button>
+        <div class="dropdown">
+            <button class="action-btn">Filter</button>
+            <div class="dropdown-content">
+                <button onclick="fetchData('http://localhost:8080/filter/taxFiled')">Tax Filed</button>
+                <button onclick="fetchData('http://localhost:8080/filter/taxNotFiled')">Tax Not Filed</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="result">Results will appear here...</div>
+</div>
+
+<script>
+    function fetchData(url) {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = "Loading...";
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                if (data.length === 0) {
+                    resultDiv.innerHTML = "<p>No records found.</p>";
+                    return;
+                }
+                resultDiv.innerHTML = data.map(row =>
+                    `<p>${row.tpID} - ${row.Name} - ${row.Income}</p>`
+                ).join('');
+            })
+            .catch(err => {
+                console.error(err);
+                resultDiv.innerHTML = "<p>Error fetching data.</p>";
+            });
+    }
+</script>
+</body>
+</html>

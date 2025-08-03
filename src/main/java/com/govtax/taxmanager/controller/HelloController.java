@@ -117,8 +117,8 @@ public class HelloController {
         }
         return data;
     }
-  
-  
+
+
 //    @GetMapping("/taxBracket")
 //    public String taxBracket() {
 //        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -164,4 +164,5 @@ public class HelloController {
         } else {
             return "Insert failed!";
         }
+    }
 }

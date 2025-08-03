@@ -4,6 +4,7 @@ import com.govtax.taxmanager.TaxManagerApplication;
 import com.govtax.taxmanager.repository.DatabaseConnectionHandler;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -61,17 +62,5 @@ public class HelloController {
         }
     }
 
-    @PostMapping("/government/canada")
-    public String fetchCanadaDetails() {
-        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
-        databaseConnectionHandler.connect();
-        try {
-            databaseConnectionHandler.getCanadaDashboard();
-            databaseConnectionHandler.close();
-            return "Canadian govt details fetched";
-        } catch (Exception e) {
-            databaseConnectionHandler.close();
-            return "Error fetching details: " + e.getMessage();
-        }
-    }
+
 }

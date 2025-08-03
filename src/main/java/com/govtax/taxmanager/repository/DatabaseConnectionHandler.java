@@ -248,4 +248,42 @@ public class DatabaseConnectionHandler {
         this.dropTables();
         this.createTables();
     }
+
+    public List<String> getColumnNames(String tableName) {
+
+        List<String> columnNames = new ArrayList<>();
+        try {
+            DatabaseMetaData metaData = this.connection.getMetaData();
+            try (ResultSet columns = metaData.getColumns(null, this.connection.getSchema(), tableName.toUpperCase(), null)) {
+                while (columns.next()) {
+                    columnNames.add(columns.getString("COLUMN_NAME"));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+        }
+
+        return columnNames;
+
+    }
+
+    public List<String> getDataForColumns(String tableName, String[] columns) {
+        List<String> results = new ArrayList<>();
+        try {
+            String columnList = String.join(", ", columns);
+            String query = String.format("SELECT %s FROM %s", columnList, tableName);
+            PreparedStatement stmt = connection.prepareStatement(query);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                StringBuilder row = new StringBuilder();
+                for (String col : columns) {
+                    row.append(rs.getString(col)).append(" | ");
+                }
+                results.add(row.toString());
+            }
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+        }
+        return results;
+    }
 }

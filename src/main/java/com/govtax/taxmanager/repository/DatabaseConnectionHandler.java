@@ -422,7 +422,7 @@ public class DatabaseConnectionHandler {
             String value = filter.getString("value");
 
 
-            query.append(" ").append(column).append(" ").append(operator).append(" ").append(value);
+            query.append(" ").append(operator).append(" ").append(column).append(" ").append(value);
         }
 
         System.out.println("Final Query: " + query);

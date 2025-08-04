@@ -239,8 +239,9 @@ public class DatabaseConnectionHandler {
     }
 
 
-    public List<Map<String, Object>> getTaxPayersByStatus(int status) {
-        List<Map<String, Object>> result = new ArrayList<>();
+    public JSONObject getTaxPayersByStatus(int status) {
+        JSONObject resultJson = new JSONObject();
+        JSONArray jsonArray = new JSONArray();
         try {
             if (this.connection == null) {
                 this.connect();
@@ -250,44 +251,69 @@ public class DatabaseConnectionHandler {
                     "WHERE TaxFiledStatus = " + status;
             PreparedStatement ps = connection.prepareStatement(query);
             ResultSet rs = ps.executeQuery();
-
             while (rs.next()) {
-                Map<String, Object> row = new HashMap<>();
+                JSONObject row = new JSONObject();
                 row.put("tpID", rs.getInt("tpID"));
                 row.put("Name", rs.getString("Name"));
                 row.put("Income", rs.getFloat("Income"));
                 row.put("TaxFiledStatus", rs.getInt("TaxFiledStatus"));
-                result.add(row);
+                jsonArray.put(row);
             }
+            resultJson.put("taxPayers", jsonArray);
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
         }
         this.close();
-        return result;
+        return resultJson;
     }
 
-    public boolean insertTaxPayer(int tpID, double income, String name, int taxFiledStatus,
-                                  String tier, double incomePercent) {
+    public JSONObject insertTaxPayer(int tpID, double income, String name, int taxFiledStatus,
+                                     String tier, double incomePercent, String country) {
+        JSONObject result = new JSONObject();
         try {
             if (this.connection == null) {
                 this.connect();
             }
             String query = "INSERT INTO TaxPayer_Has_ResideIn_Governs3 " +
-                    "(tpID, Income, Name, TaxFiledStatus, tier, IncomePercent) VALUES (" +
+                    "(tpID, Income, Name, TaxFiledStatus, tier, IncomePercent, country) VALUES (" +
                     tpID + ", " +
                     income + ", '" +
                     name + "', " +
                     taxFiledStatus + ", '" +
                     tier + "', " +
-                    incomePercent + ")";
+                    incomePercent + ", '" +
+                    country + "')";
+
             try (Statement stmt = connection.createStatement()) {
                 int rows = stmt.executeUpdate(query);
-                return rows > 0;
+                connection.commit();
+                result.put("success", rows > 0);
             }
         } catch (SQLException e) {
-            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
-            return false;
+            result.put("success", false);
+            result.put("error", e.getMessage());
         }
+        return result;
+    }
+
+    public JSONObject deleteTaxPayer(int tpID) {
+        JSONObject result = new JSONObject();
+        try {
+            if (this.connection == null) {
+                this.connect();
+            }
+            String query = "DELETE FROM TaxPayer_Has_ResideIn_Governs3 WHERE tpID = " + tpID;
+            System.out.println("Executing query: " + query);
+            try (Statement stmt = connection.createStatement()) {
+                int rows = stmt.executeUpdate(query);
+                connection.commit();
+                result.put("success", rows > 0);
+            }
+        } catch (SQLException e) {
+            result.put("success", false);
+            result.put("error", e.getMessage());
+        }
+        return result;
     }
 
     public JSONObject getDashboard(String country) {

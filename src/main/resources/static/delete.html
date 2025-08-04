@@ -1,5 +1,36 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Delete Taxpayer</title>
+</head>
 <body>
-<button onclick="window.location.href='taxPayer.html'">Back to Main Menu</button>
+<h3>Delete Taxpayer</h3>
+<form id="deleteForm">
+    <input type="text" name="tpID" placeholder="Enter tpID" required>
+    <button type="submit">Delete</button>
+</form>
+
+<div id="deleteResult"></div>
+
+<script>
+    document.getElementById('deleteForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const params = new URLSearchParams(formData).toString();
+
+        fetch('http://localhost:8080/deleteTaxPayer?' + params, { method: 'DELETE' })
+            .then(response => response.json()) // parse JSON
+            .then(data => {
+                const resultDiv = document.getElementById('deleteResult');
+                if (data.success) {
+                    resultDiv.innerText = "Delete successful!";
+                } else {
+                    resultDiv.innerText = data.error || "Delete failed!";
+                }
+            })
+            .catch(err => document.getElementById('deleteResult').innerText = 'Error deleting taxpayer.');
+    });
+</script>
 </body>
 </html>

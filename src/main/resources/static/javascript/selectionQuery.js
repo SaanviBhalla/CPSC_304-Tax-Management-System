@@ -16,40 +16,43 @@ function fetchTableData() {
         });
 }
 
-function displayTable() {
-    fetchTableData().then(data => {
-        if (data === null || data === undefined || !data.columnNames || !Array.isArray(data.columnNames)
-        || !data.rows || !Array.isArray(data.rows)) {
-            console.log("Error, data is null and can't be displayed");
-            return;
-        }
+function displayTable(data) {
+    if (data === null || data === undefined || !data.columnNames || !Array.isArray(data.columnNames)
+    || !data.rows || !Array.isArray(data.rows)) {
+        console.log("Error, data is null and can't be displayed");
+        return;
+    }
 
-        const table = document.createElement('table');
-        const columns = getColumns(data);
+    const tableContainer = document.getElementById('tableContainer');
+    const existingTable = tableContainer.querySelector('table');
+    if (existingTable) {
+        tableContainer.removeChild(existingTable);
+    }
 
-        const headerRow = document.createElement('tr');
+    const table = document.createElement('table');
+    const columns = getColumns(data);
 
-        columns.forEach(column => {
-            const th = document.createElement('th');
-            th.textContent = column;
-            headerRow.appendChild(th);
-        });
-        table.appendChild(headerRow);
+    const headerRow = document.createElement('tr');
 
-        data.rows.forEach(row => {
-            const rowElement = document.createElement('tr');
-            columns.forEach(column => {
-                const td = document.createElement('td');
-                td.textContent = row[column] !== undefined ? row[column] : 'N/A'; // Handle undefined values
-                rowElement.appendChild(td);
-            });
-            table.appendChild(rowElement);
-        });
-        const tableContainer = document.getElementById('tableContainer');
-        tableContainer.appendChild(table);
-        tableContainer.style.display = 'block'; // Show the table container
-        console.log("Table displayed successfully");
+    columns.forEach(column => {
+        const th = document.createElement('th');
+        th.textContent = column;
+        headerRow.appendChild(th);
     });
+    table.appendChild(headerRow);
+
+    data.rows.forEach(row => {
+        const rowElement = document.createElement('tr');
+        columns.forEach(column => {
+            const td = document.createElement('td');
+            td.textContent = row[column] !== undefined ? row[column] : 'N/A'; // Handle undefined values
+            rowElement.appendChild(td);
+        });
+        table.appendChild(rowElement);
+    });
+    tableContainer.appendChild(table);
+    tableContainer.style.display = 'block'; // Show the table container
+    console.log("Table displayed successfully");
 }
 
 function getColumns(data) {
@@ -65,7 +68,7 @@ window.onload = async function() {
     data = await fetchTableData();
     if (data) {
         populateDropdown();
-        displayTable();
+        displayTable(data);
     }
 };
 
@@ -116,6 +119,74 @@ function populateDropdown() {
     optionsDiv.appendChild(addButton);
 
     optionsDiv.appendChild(wrapperDiv);
+}
+
+async function executeQuery() {
+    const optionsWrapper = document.getElementsByClassName('option-wrapper');
+    if (!optionsWrapper || optionsWrapper.length === 0) {
+        console.error("No options found to execute query.");
+        return;
+    }
+
+    const filters = [];
+
+    Array.from(optionsWrapper).forEach(wrapper => {
+        const andOrSelect = wrapper.querySelector('select');
+        const dropdown = wrapper.querySelector('select:nth-of-type(2)');
+        const textbox = wrapper.querySelector('input[type="text"]');
+
+        if (andOrSelect && dropdown && textbox) {
+            if (andOrSelect.value === 'none') {
+                andOrSelect.value = '';
+            }
+            const filter = {
+                column: dropdown.value,
+                value: textbox.value,
+                condition: andOrSelect.value
+            }
+            filters.push(filter);
+        } else {
+            console.error("One or more elements are missing in the options wrapper.");
+            showError("One or more elements are missing in your selection query.");
+        }
+    });
+    console.log(JSON.stringify(filters));
+    const results = await fetch('api/selectQuery', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(filters)
+    });
+
+    if (!results.ok) {
+        console.error('Error executing query:', results.statusText);
+        showError('Error executing query: ' + results.statusText);
+        return;
+    }
+    const data = await results.json();
+    displayTable(data);
+}
+
+function showError(message) {
+    const errorMessageDiv = document.getElementById('error-message');
+    errorMessageDiv.textContent = message;
+    errorMessageDiv.style.display = 'block'; // Show the error message
+    errorMessageDiv.style.position = 'fixed';
+    errorMessageDiv.style.top = '10px';
+    errorMessageDiv.style.left = '50%';
+    errorMessageDiv.style.transform = 'translateX(-50%)';
+    errorMessageDiv.style.backgroundColor = '#f8d7da';
+    errorMessageDiv.style.color = '#db081d';
+    errorMessageDiv.style.padding = '10px';
+    errorMessageDiv.style.border = '1px solid #f5c6cb';
+    errorMessageDiv.style.borderRadius = '5px';
+    errorMessageDiv.style.zIndex = '1000';
+
+    // Automatically hide the error message after 3 seconds
+    setTimeout(() => {
+        errorMessageDiv.style.display = 'none';
+    }, 3000);
 }
 
 

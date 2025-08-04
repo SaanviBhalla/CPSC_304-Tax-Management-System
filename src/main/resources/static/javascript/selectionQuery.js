@@ -17,11 +17,39 @@ function fetchTableData() {
 }
 
 function displayTable() {
-    const data = fetchTableData();
-    if (data === null || data === undefined) {
-        console.log("Error, data is null and can't be displayed");
-        return;
-    }
+    fetchTableData().then(data => {
+        if (data === null || data === undefined || !data.columnNames || !Array.isArray(data.columnNames)
+        || !data.rows || !Array.isArray(data.rows)) {
+            console.log("Error, data is null and can't be displayed");
+            return;
+        }
+
+        const table = document.createElement('table');
+        const columns = getColumns(data);
+
+        const headerRow = document.createElement('tr');
+
+        columns.forEach(column => {
+            const th = document.createElement('th');
+            th.textContent = column;
+            headerRow.appendChild(th);
+        });
+        table.appendChild(headerRow);
+
+        data.rows.forEach(row => {
+            const rowElement = document.createElement('tr');
+            columns.forEach(column => {
+                const td = document.createElement('td');
+                td.textContent = row[column] !== undefined ? row[column] : 'N/A'; // Handle undefined values
+                rowElement.appendChild(td);
+            });
+            table.appendChild(rowElement);
+        });
+        const tableContainer = document.getElementById('tableContainer');
+        tableContainer.appendChild(table);
+        tableContainer.style.display = 'block'; // Show the table container
+        console.log("Table displayed successfully");
+    });
 }
 
 function getColumns(data) {
@@ -37,6 +65,7 @@ window.onload = async function() {
     data = await fetchTableData();
     if (data) {
         populateDropdown();
+        displayTable();
     }
 };
 
@@ -46,6 +75,16 @@ function populateDropdown() {
 
     const wrapperDiv = document.createElement('div');
     wrapperDiv.className = 'option-wrapper';
+
+    const andOrSelect = document.createElement('select');
+    const options = ['None', 'AND', 'OR'];
+    options.forEach(opt => {
+        const option = document.createElement('option');
+        option.value = opt.toLowerCase();
+        option.textContent = opt;
+        andOrSelect.appendChild(option);
+    });
+    wrapperDiv.appendChild(andOrSelect);
 
     const dropdown = document.createElement('select');
     columnNames.forEach(column => {
@@ -66,15 +105,18 @@ function populateDropdown() {
     addButton.textContent = 'Add';
     addButton.addEventListener('click', () => {
         const newWrapper = wrapperDiv.cloneNode(true);
+        const newTextbox = newWrapper.querySelector('input[type="text"]');
+        if (newTextbox) {
+            newTextbox.value = ''; // Clear the value for the new textbox
+            newTextbox.placeholder = 'Enter comparator and the value, specify clause if this is not the first filter';
+        }
         optionsDiv.appendChild(newWrapper);
     });
-    wrapperDiv.appendChild(addButton);
+
+    optionsDiv.appendChild(addButton);
 
     optionsDiv.appendChild(wrapperDiv);
-    textbox.type = 'text';
-    textbox.id = 'textbox';
-    textbox.placeholder = 'Enter comparator and the value, specify clause if this is not the first filter';
-    optionsDiv.appendChild(textbox);
 }
+
 
 let data = null;

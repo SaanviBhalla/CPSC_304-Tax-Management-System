@@ -170,6 +170,9 @@ public class DatabaseConnectionHandler {
 
     // Effects: gets the table names from the database. ONLY FOR TESTING
     public List<String> getTableNames() {
+        if (this.connection == null) {
+            this.connect();
+        }
         List<String> tableNames = new ArrayList<>();
         try {
             if (this.connection == null) {
@@ -420,4 +423,64 @@ public class DatabaseConnectionHandler {
         }
         return results;
     }
+
+    public JSONObject displayTable(String tableName) throws SQLException {
+        if (this.connection == null) {
+            this.connect();
+        }
+        JSONObject data = new JSONObject();
+        String sQuery = "SELECT * FROM " + tableName;
+        StringBuilder query = new StringBuilder(sQuery);
+        return executeQuery(query, data);
+    }
+
+    public JSONObject executeSelectQuery(List<JSONObject> filters) throws SQLException {
+        if (this.connection == null) {
+            this.connect();
+        }
+        JSONObject data = new JSONObject();
+
+        StringBuilder query = new StringBuilder("SELECT * FROM PROJECTREPORT_MANAGES_HAS WHERE");
+
+        for (JSONObject filter : filters) {
+            String column = filter.getString("column");
+            String operator = filter.getString("condition");
+            String value = filter.getString("value");
+
+
+            query.append(" ").append(operator).append(" ").append(column).append(" ").append(value);
+        }
+
+        System.out.println("Final Query: " + query);
+
+        return executeQuery(query, data);
+    }
+
+    private JSONObject executeQuery(StringBuilder query, JSONObject data) throws SQLException {
+        if (this.connection == null) {
+            this.connect();
+        }
+        Statement statement = this.connection.createStatement();
+        ResultSet prs = statement.executeQuery(query.toString());
+        JSONArray rows = new JSONArray();
+
+        ResultSetMetaData metaData = prs.getMetaData();
+        List<String> columns = new ArrayList<>();
+        for (int i = 1; i <= metaData.getColumnCount(); i++) {
+            columns.add(metaData.getColumnName(i));
+        }
+        data.put("columnNames", columns);;
+        while (prs.next()) {
+            JSONObject row = new JSONObject();
+            for (String column : columns) {
+                row.put(column, prs.getObject(column));
+            }
+            rows.put(row);
+        }
+        data.put("rows", rows);
+        this.close();
+        return data;
+    }
+
 }
+

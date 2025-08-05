@@ -16,6 +16,8 @@ import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import org.json.JSONObject;
+
 public class DatabaseConnectionHandler {
     private static final Dotenv dotenv = Dotenv.configure()
             .directory("./src/main/java/com/govtax/taxmanager/.env")
@@ -104,6 +106,9 @@ public class DatabaseConnectionHandler {
     }
 
     public void dropTables() {
+        if (this.connection == null) {
+           this.connect();
+        }
         System.out.println("dropTables called");
         try {
             if (this.checkIfTablesExist()) {
@@ -152,6 +157,8 @@ public class DatabaseConnectionHandler {
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
             rollbackConnection();
+        } finally {
+            this.close();
         }
     }
 
@@ -163,11 +170,16 @@ public class DatabaseConnectionHandler {
         DatabaseMetaData metaData = this.connection.getMetaData();
         try (ResultSet tables = metaData.getTables(null, this.connection.getSchema(), null, new String[]{"TABLE"})) {
             return tables.next();
+        } finally {
+            this.close();
         }
     }
 
     // Effects: gets the table names from the database. ONLY FOR TESTING
     public List<String> getTableNames() {
+        if (this.connection == null) {
+            this.connect();
+        }
         List<String> tableNames = new ArrayList<>();
         try {
             if (this.connection == null) {
@@ -184,7 +196,6 @@ public class DatabaseConnectionHandler {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
         }
         this.close();
-
         return tableNames;
     }
 
@@ -291,6 +302,7 @@ public class DatabaseConnectionHandler {
             result.put("success", false);
             result.put("error", e.getMessage());
         }
+        this.close();
         return result;
     }
 
@@ -325,7 +337,6 @@ public class DatabaseConnectionHandler {
         }
 
         try {
-            // 1. Fetch Government
             String govQuery = "SELECT * FROM Government WHERE country =  ?";
             PreparedStatement ps = this.connection.prepareStatement(govQuery);
             ps.setString(1, country);
@@ -339,7 +350,6 @@ public class DatabaseConnectionHandler {
                 return null;
             }
 
-            // 2. Fetch Projects
             List<JSONObject> projects = new ArrayList<>();
             JSONArray projectsArray = new JSONArray();
             String projQuery = """
@@ -385,4 +395,108 @@ public class DatabaseConnectionHandler {
         this.dropTables();
         this.createTables();
     }
+
+    public List<String> getColumnNames(String tableName) {
+        if (this.connection == null) {
+            this.connect();
+        }
+        List<String> columnNames = new ArrayList<>();
+        try {
+            DatabaseMetaData metaData = this.connection.getMetaData();
+            try (ResultSet columns = metaData.getColumns(null, this.connection.getSchema(), tableName.toUpperCase(), null)) {
+                while (columns.next()) {
+                    columnNames.add(columns.getString("COLUMN_NAME"));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+        }
+        this.close();
+        return columnNames;
+
+    }
+
+    public List<String> getDataForColumns(String tableName, String[] columns) {
+        if (this.connection == null) {
+            this.connect();
+        }
+        List<String> results = new ArrayList<>();
+        try {
+            String columnList = String.join(", ", columns);
+            String query = String.format("SELECT %s FROM %s", columnList, tableName);
+            PreparedStatement stmt = connection.prepareStatement(query);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                StringBuilder row = new StringBuilder();
+                for (String col : columns) {
+                    row.append(rs.getString(col)).append(" | ");
+                }
+                results.add(row.toString());
+            }
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+        }
+        this.close();
+        return results;
+    }
+
+    public JSONObject displayTable(String tableName) throws SQLException {
+        if (this.connection == null) {
+            this.connect();
+        }
+        JSONObject data = new JSONObject();
+        String sQuery = "SELECT * FROM " + tableName;
+        StringBuilder query = new StringBuilder(sQuery);
+        return executeQuery(query, data);
+    }
+
+    public JSONObject executeSelectQuery(List<JSONObject> filters) throws SQLException {
+        if (this.connection == null) {
+            this.connect();
+        }
+        JSONObject data = new JSONObject();
+
+        StringBuilder query = new StringBuilder("SELECT * FROM PROJECTREPORT_MANAGES_HAS WHERE");
+
+        for (JSONObject filter : filters) {
+            String column = filter.getString("column");
+            String operator = filter.getString("condition");
+            String value = filter.getString("value");
+
+
+            query.append(" ").append(operator).append(" ").append(column).append(" ").append(value);
+        }
+
+        System.out.println("Final Query: " + query);
+
+        return executeQuery(query, data);
+    }
+
+    private JSONObject executeQuery(StringBuilder query, JSONObject data) throws SQLException {
+        if (this.connection == null) {
+            this.connect();
+        }
+        Statement statement = this.connection.createStatement();
+        ResultSet prs = statement.executeQuery(query.toString());
+        JSONArray rows = new JSONArray();
+
+        ResultSetMetaData metaData = prs.getMetaData();
+        List<String> columns = new ArrayList<>();
+        for (int i = 1; i <= metaData.getColumnCount(); i++) {
+            columns.add(metaData.getColumnName(i));
+        }
+        data.put("columnNames", columns);;
+        while (prs.next()) {
+            JSONObject row = new JSONObject();
+            for (String column : columns) {
+                row.put(column, prs.getObject(column));
+            }
+            rows.put(row);
+        }
+        data.put("rows", rows);
+        this.close();
+        return data;
+    }
+
 }
+

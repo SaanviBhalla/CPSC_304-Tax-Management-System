@@ -3,9 +3,13 @@ package com.govtax.taxmanager.controller;
 import com.govtax.taxmanager.TaxManagerApplication;
 import com.govtax.taxmanager.repository.DatabaseConnectionHandler;
 import io.github.cdimascio.dotenv.Dotenv;
+import oracle.jdbc.proxy.annotation.Post;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.web.bind.annotation.*;
 
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 @RestController
 @RequestMapping("/api")
@@ -23,6 +27,38 @@ public class ApiController {
         } catch (Exception e) {
             databaseConnectionHandler.close();
             return "Error fetching details: " + e.getMessage();
+        }
+    }
+
+    @GetMapping("/displayTable")
+    public String displayTable(String tableName) {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        try {
+            JSONObject results = databaseConnectionHandler.displayTable(tableName);
+            System.out.println(results.toString());
+            return results.toString();
+        } catch (SQLException e) {
+            return "ERROR: " + e.getMessage();
+        }
+    }
+
+    @PostMapping("/selectQuery")
+    public String selectQuery(@RequestBody String filters) {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        try {
+            JSONArray filtersArray = new JSONArray(filters);
+            List<JSONObject> filtersList = new ArrayList<>();
+
+            for (int i = 0; i < filtersArray.length(); i++) {
+                JSONObject filter = filtersArray.getJSONObject(i);
+                System.out.println("Filter: " + filter.toString());
+                filtersList.add(filter);
+            }
+            JSONObject results = databaseConnectionHandler.executeSelectQuery(filtersList);
+            System.out.println(results.toString());
+            return results.toString();
+        } catch (SQLException e) {
+            return "ERROR: " + e.getMessage();
         }
     }
 }

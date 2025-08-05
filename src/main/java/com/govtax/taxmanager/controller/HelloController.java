@@ -132,7 +132,7 @@ public class HelloController {
 //    }
 
 
-    @GetMapping(value = "/filter/taxFiled", produces = "application/json")
+    @GetMapping("/filter/taxFiled")
     public String getTaxFiled() {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
         dbHandler.connect();
@@ -165,7 +165,6 @@ public class HelloController {
     @DeleteMapping("/deleteTaxPayer")
     public String deleteTaxPayer(@RequestParam int tpID) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
-        dbHandler.connect();
 
         return dbHandler.deleteTaxPayer(tpID).toString();
     }

@@ -132,7 +132,6 @@ public class HelloController {
 //    }
 
 
-    @GetMapping(value = "/filter/taxFiled", produces = "application/json")
     @GetMapping("/filter/taxFiled")
     public String getTaxFiled() {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();

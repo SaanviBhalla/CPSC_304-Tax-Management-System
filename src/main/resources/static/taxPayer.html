@@ -6,23 +6,22 @@
 <link rel="stylesheet" href="styles/taxPayer.css">
 <body>
 <div class="container">
+    <div id = "error-message"></div>
     <h3>Hello user, what would you like to do today?</h3>
     <div class="button-container">
         <a class="action-btn" href="insert.html">Insert</a>
         <a class="action-btn" href="update.html">Update</a>
         <a class="action-btn" href="delete.html">Delete</a>
-        <select id="filter-options" class="dropdown-content" onchange="handleFilterChange(this.value)">
-            <option value="" disabled selected>Select an option</option>
-            <option value="http://localhost:8080/filter/taxFiled">Tax Filed</option>
-            <option value="http://localhost:8080/filter/taxNotFiled">Tax Not Filed</option>
+        <select id="filter-options" class="dropdown-content" onchange="handleFilterChange()">
+            <option value="default" selected>Select an option</option>
+            <option value="http://localhost:8080/api/filter/taxFiled">Tax Filed</option>
+            <option value="http://localhost:8080/api/filter/taxNotFiled">Tax Not Filed</option>
             <option value="http://localhost:8080/api/filter/Canada/regions">Group by Region</option>
         </select>
     </div>
 
-    <div id="result">
-
-    </div>
+    <div id = "tableContainer"></div>
 </div>
-<script src="javascript/taxPayer.js"></script>
+<script src="javascript/taxPayer.js" type="module"></script>
 </body>
 </html>

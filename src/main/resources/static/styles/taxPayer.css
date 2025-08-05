@@ -37,7 +37,7 @@ h3 {
 }
 
 .dropdown-content {
-    width: 10%;
+    width: 17.5%;
     padding: 10px 20px;
     border: none;
     background-color: #007bff;
@@ -91,4 +91,21 @@ h3 {
 
 .record:last-child {
     border-bottom: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+table th {
+    background-color: #f4f4f4;
+    color: #333;
 }

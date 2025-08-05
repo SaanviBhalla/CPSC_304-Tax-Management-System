@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 
 @RestController
 @RequestMapping("/api")
@@ -108,6 +109,30 @@ public class ApiController {
                 filtersList.add(filter);
             }
             JSONObject results = databaseConnectionHandler.executeSelectQuery(filtersList);
+            System.out.println(results.toString());
+            return results.toString();
+        } catch (SQLException e) {
+            return "ERROR: " + e.getMessage();
+        }
+    }
+
+    @GetMapping("/filter/taxFiled")
+    public String getTaxFiled() {
+        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
+        try {
+            JSONObject results = dbHandler.getTaxPayersByStatus(1);
+            System.out.println(results.toString());
+            return results.toString();
+        } catch (SQLException e) {
+            return "ERROR: " + e.getMessage();
+        }
+    }
+
+    @GetMapping("/filter/taxNotFiled")
+    public String getTaxNotFiled() {
+        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
+        try {
+            JSONObject results = dbHandler.getTaxPayersByStatus(0);
             System.out.println(results.toString());
             return results.toString();
         } catch (SQLException e) {

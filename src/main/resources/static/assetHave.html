@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Total Asset Cost</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        label, input, button {
+            font-size: 16px;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            width: 300px;
+        }
+    </style>
+</head>
+<body>
+<h2>Check People by Asset Cost</h2>
+<label for="cost">Enter minimum cost: </label>
+<input type="number" id="cost" placeholder="e.g. 150">
+<button onclick="fetchTotalAssetCost()">Submit</button>
+
+<div id="result"></div>
+
+<script>
+    function fetchTotalAssetCost() {
+        const cost = document.getElementById('cost').value;
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = "Loading...";
+        fetch(`http://localhost:8080/totalAssetCost?cost=${cost}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success === false) {
+                    resultDiv.innerHTML = "Error: " + data.error;
+                } else {
+                    let output = "<h3>People and Total Asset Cost</h3><ul>";
+                    for (let tpID in data) {
+                        output += `<li>tpID: ${tpID}, Total Cost: ${data[tpID]}</li>`;
+                    }
+                    output += "</ul>";
+                    resultDiv.innerHTML = output;
+                }
+            })
+            .catch(err => {
+                resultDiv.innerHTML = "Error fetching data: " + err;
+            });
+    }
+</script>
+</body>
+</html>

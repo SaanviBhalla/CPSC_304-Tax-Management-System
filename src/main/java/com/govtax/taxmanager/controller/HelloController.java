@@ -165,7 +165,6 @@ public class HelloController {
     @DeleteMapping("/deleteTaxPayer")
     public String deleteTaxPayer(@RequestParam int tpID) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
-        dbHandler.connect();
 
         return dbHandler.deleteTaxPayer(tpID).toString();
     }

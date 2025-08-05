@@ -65,19 +65,6 @@ public class HelloController {
         }
     }
 
-//    @GetMapping("/taxBracket")
-//    public String taxBracket() {
-//        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
-//        databaseConnectionHandler.connect();
-//        StringBuilder string = new StringBuilder();
-//        List<String> bracket = databaseConnectionHandler.taxBracket();
-//        for (String tableName : bracket) {
-//            string.append(tableName).append("\n");
-//        }
-//        return string.toString();
-//    }
-
-
     @GetMapping("/filter/taxFiled")
     public String getTaxFiled() {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();

@@ -188,27 +188,6 @@ public class DatabaseConnectionHandler {
         return tableNames;
     }
 
-//    public List<String> taxBracket() {
-//        List<String> taxBrackets = new ArrayList<>();
-//        try {
-//            if (this.connection == null) {
-//                this.connect();
-//            }
-//            String query = "SELECT BRACKETTIER, MAXAMOUNT FROM TAXBRACKET";
-//            try (Statement stmt = connection.createStatement();
-//                 ResultSet rs = stmt.executeQuery(query)) {
-//                while (rs.next()) {
-//                    String bracketTier = rs.getString("bracket_tier");
-//                    int maxAmount = rs.getInt("max_amount");
-//                    taxBrackets.add(bracketTier + ": " + maxAmount);
-//                }
-//            }
-//        } catch (SQLException e) {
-//            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
-//        }
-//        return taxBrackets;
-//    }
-
     public List<String> taxPayerHasResideInGoverns3() {
         List<String> taxPayerHasResideInGoverns3 = new ArrayList<>();
         try {

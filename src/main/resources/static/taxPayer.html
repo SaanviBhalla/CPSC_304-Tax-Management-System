@@ -49,7 +49,7 @@
             top: 100%;
             left: 0;
             background-color: #f9f9f9;
-            min-width: 140px;
+            min-width: 160px;
             box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
             z-index: 1;
             border-radius: 6px;
@@ -78,15 +78,21 @@
             padding: 20px;
             border: 1px solid black;
             border-radius: 8px;
-            max-width: 600px;
+            max-width: 800px;
             margin-left: auto;
             margin-right: auto;
             background-color: #f5f5f5;
+            font-family: monospace;
         }
 
-        #result p {
-            margin: 5px 0;
-            font-family: monospace;
+        .record {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .record:last-child {
+            border-bottom: none;
         }
     </style>
 </head>
@@ -102,6 +108,7 @@
             <div class="dropdown-content">
                 <button onclick="fetchData('http://localhost:8080/filter/taxFiled')">Tax Filed</button>
                 <button onclick="fetchData('http://localhost:8080/filter/taxNotFiled')">Tax Not Filed</button>
+                <button onclick="fetchAndRenderGroupedData('http://localhost:8080/api/filter/Canada/regions')">Group by Region</button>
             </div>
         </div>
     </div>
@@ -115,7 +122,61 @@
         resultDiv.innerHTML = "Loading...";
 
         fetch(url)
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Network response was not ok");
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (!Array.isArray(data) || data.length === 0) {
+                    resultDiv.innerHTML = "<p>No records found.</p>";
+                    return;
+                }
+
+                resultDiv.innerHTML = data.map(record => {
+                    const rows = Object.entries(record).map(
+                        ([key, value]) => `<strong>${key}:</strong> ${value}`
+                    ).join('<br>');
+                    return `<div class="record">${rows}</div>`;
+                }).join('');
+            })
+            .catch(err => {
+                console.error(err);
+                resultDiv.innerHTML = "<p>Error fetching data.</p>";
+            });
+    }
+
+    function renderGroupedData(groupedData, container) {
+        const groupKeys = Object.keys(groupedData);
+        if (groupKeys.length === 0) {
+            container.innerHTML = "<p>No records found.</p>";
+            return;
+        }
+
+        container.innerHTML = groupKeys.map(group => {
+            const header = `<h4><u>Region ${group}</u></h4>`;
+            const records = groupedData[group].map(record => {
+                const rows = Object.entries(record)
+                    .map(([key, value]) => `<strong>${key}:</strong> ${value}`)
+                    .join('<br>');
+                return `<div class="record">${rows}</div>`;
+            }).join('');
+            return `<div class="group">${header}${records}</div>`;
+        }).join('');
+    }
+
+    function fetchAndRenderGroupedData(url) {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = "Loading...";
+
+        fetch(url)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Network response was not ok");
+                }
+                return response.json();
+            })
             .then(data => {
                 const rows = data.taxPayers || []; // Access the array inside the JSON object
                 if (rows.length === 0) {
@@ -125,6 +186,7 @@
                 resultDiv.innerHTML = rows.map(row =>
                     `<p>${row.tpID} - ${row.Name} - ${row.Income}</p>`
                 ).join('');
+
             })
             .catch(err => {
                 console.error(err);

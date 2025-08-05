@@ -106,6 +106,9 @@ public class DatabaseConnectionHandler {
     }
 
     public void dropTables() {
+        if (this.connection == null) {
+           this.connect();
+        }
         System.out.println("dropTables called");
         try {
             if (this.checkIfTablesExist()) {
@@ -154,6 +157,8 @@ public class DatabaseConnectionHandler {
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
             rollbackConnection();
+        } finally {
+            this.close();
         }
     }
 
@@ -165,6 +170,8 @@ public class DatabaseConnectionHandler {
         DatabaseMetaData metaData = this.connection.getMetaData();
         try (ResultSet tables = metaData.getTables(null, this.connection.getSchema(), null, new String[]{"TABLE"})) {
             return tables.next();
+        } finally {
+            this.close();
         }
     }
 
@@ -189,7 +196,6 @@ public class DatabaseConnectionHandler {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
         }
         this.close();
-
         return tableNames;
     }
 
@@ -317,6 +323,7 @@ public class DatabaseConnectionHandler {
             result.put("success", false);
             result.put("error", e.getMessage());
         }
+        this.close();
         return result;
     }
 
@@ -326,7 +333,6 @@ public class DatabaseConnectionHandler {
         }
 
         try {
-            // 1. Fetch Government
             String govQuery = "SELECT * FROM Government WHERE country =  ?";
             PreparedStatement ps = this.connection.prepareStatement(govQuery);
             ps.setString(1, country);
@@ -340,7 +346,6 @@ public class DatabaseConnectionHandler {
                 return null;
             }
 
-            // 2. Fetch Projects
             List<JSONObject> projects = new ArrayList<>();
             JSONArray projectsArray = new JSONArray();
             String projQuery = """
@@ -388,7 +393,9 @@ public class DatabaseConnectionHandler {
     }
 
     public List<String> getColumnNames(String tableName) {
-
+        if (this.connection == null) {
+            this.connect();
+        }
         List<String> columnNames = new ArrayList<>();
         try {
             DatabaseMetaData metaData = this.connection.getMetaData();
@@ -400,12 +407,15 @@ public class DatabaseConnectionHandler {
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
         }
-
+        this.close();
         return columnNames;
 
     }
 
     public List<String> getDataForColumns(String tableName, String[] columns) {
+        if (this.connection == null) {
+            this.connect();
+        }
         List<String> results = new ArrayList<>();
         try {
             String columnList = String.join(", ", columns);
@@ -422,6 +432,7 @@ public class DatabaseConnectionHandler {
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
         }
+        this.close();
         return results;
     }
 

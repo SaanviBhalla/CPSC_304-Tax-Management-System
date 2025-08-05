@@ -194,27 +194,6 @@ public class DatabaseConnectionHandler {
         return tableNames;
     }
 
-//    public List<String> taxBracket() {
-//        List<String> taxBrackets = new ArrayList<>();
-//        try {
-//            if (this.connection == null) {
-//                this.connect();
-//            }
-//            String query = "SELECT BRACKETTIER, MAXAMOUNT FROM TAXBRACKET";
-//            try (Statement stmt = connection.createStatement();
-//                 ResultSet rs = stmt.executeQuery(query)) {
-//                while (rs.next()) {
-//                    String bracketTier = rs.getString("bracket_tier");
-//                    int maxAmount = rs.getInt("max_amount");
-//                    taxBrackets.add(bracketTier + ": " + maxAmount);
-//                }
-//            }
-//        } catch (SQLException e) {
-//            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
-//        }
-//        return taxBrackets;
-//    }
-
     public List<String> taxPayerHasResideInGoverns3() {
         List<String> taxPayerHasResideInGoverns3 = new ArrayList<>();
         try {
@@ -333,7 +312,6 @@ public class DatabaseConnectionHandler {
                     "FROM Assets_Have " +
                     "GROUP BY tpID " +
                     "HAVING SUM(Cost) > " + cost;
-
             Statement stmt = this.connection.createStatement();
             ResultSet rs = stmt.executeQuery(query);
 
@@ -342,12 +320,11 @@ public class DatabaseConnectionHandler {
                 double totalCost = rs.getDouble("totalAssetCost");
                 result.put(String.valueOf(tpID), totalCost);
             }
-
-            rs.close();
-            stmt.close();
         } catch (SQLException e) {
-            e.printStackTrace();
+            result.put("success", false);
+            result.put("error", e.getMessage());
         }
+        this.close();
         return result;
     }
 

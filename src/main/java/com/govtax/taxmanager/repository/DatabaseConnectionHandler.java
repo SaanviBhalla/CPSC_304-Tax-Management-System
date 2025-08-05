@@ -639,5 +639,47 @@ public class DatabaseConnectionHandler {
         return data;
     }
 
+    public JSONObject getManagersWhoCompletedAllProjects(String country) {
+        JSONObject result = new JSONObject();
+        String query = """
+SELECT DISTINCT pc.pID, pc.ManagerName
+FROM Project_Commences pc
+WHERE pc.country = ?
+  AND NOT EXISTS (
+    -- All projects under this manager in Canada
+    SELECT p1.pID
+    FROM Project_Commences p1
+    WHERE p1.country = ? AND p1.ManagerName = pc.ManagerName
+    MINUS
+    -- All completed projects under this manager in Canada
+    SELECT pr.pID
+    FROM ProjectReport_Manages_Has pr, Project_Commences p2
+    WHERE pr.CompletionStatus = 'Completed'
+      AND pr.country = ?
+      AND pr.PID = p2.PID
+)""";
+        try{
+            if (this.connection == null) {
+                this.connect();
+            }
+            PreparedStatement ps = this.connection.prepareStatement(query);
+            ps.setString(1, country);
+            ps.setString(2, country);
+            ps.setString(3, country);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                int pID = rs.getInt("pID");
+                String managerName = rs.getString("ManagerName");
+                result.put(String.valueOf(pID), managerName);
+            }
+
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+
+        } finally {
+            this.close();
+        }
+        return result;
+    }
 }
 

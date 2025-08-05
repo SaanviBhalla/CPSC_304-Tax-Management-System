@@ -81,6 +81,7 @@ public class ApiController {
             System.out.println("Error fetching details: " + e.getMessage());
         }
         return results.toString();
+    }
 
     @GetMapping("/displayTable")
     public String displayTable(String tableName) {
@@ -113,4 +114,20 @@ public class ApiController {
             return "ERROR: " + e.getMessage();
         }
     }
+
+    @GetMapping("/managers/{country}/allCompletedProjects")
+    public String getManagersWithAllCompletedProjects(@PathVariable("country") String country) {
+        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
+        databaseConnectionHandler.connect();
+        JSONObject results = null;
+        try {
+            results = databaseConnectionHandler.getManagersWhoCompletedAllProjects(country);
+            System.out.println(results.toString());
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        return results.toString();
+    }
+
+
 }

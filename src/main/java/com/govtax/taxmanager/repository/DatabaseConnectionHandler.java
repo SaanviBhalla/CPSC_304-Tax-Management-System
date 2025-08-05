@@ -296,6 +296,7 @@ public class DatabaseConnectionHandler {
             result.put("success", false);
             result.put("error", e.getMessage());
         }
+        this.close();
         return result;
     }
 

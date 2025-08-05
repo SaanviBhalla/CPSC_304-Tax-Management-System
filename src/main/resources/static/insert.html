@@ -1,6 +1,102 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Insert Taxpayer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h3 {
+            text-align: center;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        button {
+            background-color: lightgray;
+            border: 2px solid black;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background-color: #ddd;
+        }
+
+        #insertResult {
+            margin-top: 15px;
+            padding: 8px;
+            border-radius: 5px;
+            font-family: monospace;
+            text-align: center;
+        }
+    </style>
+</head>
 <body>
-<button onclick="window.location.href='taxPayer.html'">Back to Main Menu</button>
+<div class="container">
+    <h3>Insert New Taxpayer</h3>
+    <form id="insertForm">
+        <input type="text" name="tpID" placeholder="tpID" required>
+        <input type="text" step="0.01" name="income" placeholder="Income" required>
+        <input type="text" name="name" placeholder="Name" required>
+        <input type="text" name="taxFiledStatus" placeholder="Tax Filed Status (0 or 1)" required>
+        <input type="text" name="tier" placeholder="Tier" required>
+        <input type="text" step="0.1" name="incomePercent" placeholder="Income Percent" required>
+        <input type="text" name="country" placeholder="Country" required> <!-- Added country input -->
+        <button type="submit">Insert Taxpayer</button>
+    </form>
+
+    <div id="insertResult"></div>
+</div>
+
+<script>
+    document.getElementById('insertForm').addEventListener('submit', function(e) {
+        e.preventDefault(); // prevent page reload
+
+        const formData = new FormData(this);
+        const params = new URLSearchParams(formData).toString();
+
+        fetch('http://localhost:8080/insertTaxPayer?' + params, { method: 'POST' })
+            .then(response => response.json()) // parse as JSON
+            .then(data => {
+                const resultDiv = document.getElementById('insertResult');
+                if (data.success) {
+                    resultDiv.innerText = "Insert successful!";
+                    resultDiv.style.color = "green";
+                    document.getElementById('insertForm').reset(); // clear form
+                } else {
+                    resultDiv.innerText = data.error || "Insert failed!";
+                    resultDiv.style.color = "red";
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                const resultDiv = document.getElementById('insertResult');
+                resultDiv.innerText = "Error inserting data.";
+                resultDiv.style.color = "red";
+            });
+    });
+</script>
 
 </body>
 </html>

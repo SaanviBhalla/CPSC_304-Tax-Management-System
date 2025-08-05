@@ -1,3 +1,4 @@
+-- TODO Remove on delete cascade from the tables where enumeration is stored.
 CREATE TABLE TaxBracket (
             bracketTier VARCHAR(30) PRIMARY KEY,
             MaxAmount INTEGER

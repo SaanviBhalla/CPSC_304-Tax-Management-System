@@ -133,17 +133,17 @@ public class HelloController {
 
 
     @GetMapping("/filter/taxFiled")
-    public List<Map<String, Object>> getTaxFiled() {
+    public String getTaxFiled() {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
         dbHandler.connect();
-        return dbHandler.getTaxPayersByStatus(1);
+        return dbHandler.getTaxPayersByStatus(1).toString();
     }
 
     @GetMapping("/filter/taxNotFiled")
-    public List<Map<String, Object>> getTaxNotFiled() {
+    public String getTaxNotFiled() {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
         dbHandler.connect();
-        return dbHandler.getTaxPayersByStatus(0);
+        return dbHandler.getTaxPayersByStatus(0).toString();
     }
 
     @PostMapping("/insertTaxPayer")
@@ -153,16 +153,19 @@ public class HelloController {
             @RequestParam String name,
             @RequestParam int taxFiledStatus,
             @RequestParam String tier,
-            @RequestParam double incomePercent
-    ) {
+            @RequestParam double incomePercent,
+            @RequestParam String country) {
+
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
         dbHandler.connect();
 
-        boolean success = dbHandler.insertTaxPayer(tpID, income, name, taxFiledStatus, tier, incomePercent);
-        if (success) {
-            return "Insert successful!";
-        } else {
-            return "Insert failed!";
-        }
+        return dbHandler.insertTaxPayer(tpID, income, name, taxFiledStatus, tier, incomePercent, country).toString();
+    }
+
+    @DeleteMapping("/deleteTaxPayer")
+    public String deleteTaxPayer(@RequestParam int tpID) {
+        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
+
+        return dbHandler.deleteTaxPayer(tpID).toString();
     }
 }

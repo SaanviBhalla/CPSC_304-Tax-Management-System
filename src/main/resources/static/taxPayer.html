@@ -178,11 +178,15 @@
                 return response.json();
             })
             .then(data => {
-                if (!data || Object.keys(data).length === 0) {
+                const rows = data.taxPayers || []; // Access the array inside the JSON object
+                if (rows.length === 0) {
                     resultDiv.innerHTML = "<p>No records found.</p>";
                     return;
                 }
-                renderGroupedData(data, resultDiv);
+                resultDiv.innerHTML = rows.map(row =>
+                    `<p>${row.tpID} - ${row.Name} - ${row.Income}</p>`
+                ).join('');
+
             })
             .catch(err => {
                 console.error(err);

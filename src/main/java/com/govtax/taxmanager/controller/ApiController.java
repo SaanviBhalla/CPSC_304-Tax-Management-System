@@ -81,6 +81,7 @@ public class ApiController {
             System.out.println("Error fetching details: " + e.getMessage());
         }
         return results.toString();
+    }
 
     @GetMapping("/displayTable")
     public String displayTable(String tableName) {

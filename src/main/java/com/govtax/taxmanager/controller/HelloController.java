@@ -156,4 +156,10 @@ public class HelloController {
 
         return dbHandler.deleteTaxPayer(tpID).toString();
     }
+
+    @GetMapping("/totalAssetCost")
+    public String totalAssetCost(@RequestParam int cost) {
+        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
+        return dbHandler.totalAssetCost(cost).toString();
+    }
 }

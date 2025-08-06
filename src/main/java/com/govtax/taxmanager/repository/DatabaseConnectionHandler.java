@@ -1,4 +1,5 @@
 package com.govtax.taxmanager.repository;
+import com.govtax.taxmanager.controller.FkNotPresentAsPkException;
 import io.github.cdimascio.dotenv.Dotenv;
 
 import java.io.BufferedReader;
@@ -640,7 +641,6 @@ public class DatabaseConnectionHandler {
 
             StringBuilder query2 = new StringBuilder(query);
             return executeQuery(query2, result);
-
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
 
@@ -669,6 +669,71 @@ public class DatabaseConnectionHandler {
             }
         } catch (SQLException e) {
             System.out.println("[EXCEPTION] SQL error: " + e.getMessage());
+            return false;
+        } finally {
+            this.close();
+        }
+    }
+
+    public JSONObject update(String country, String tpID, String columnName,String newValue) throws SQLException, FkNotPresentAsPkException {
+        if (this.connection == null) {
+            this.connect();
+        }
+
+        if (columnName == "COUNTRY") {
+            if (!this.checkIfTableHasValue("GOVERNMENT", columnName, newValue)){
+                System.out.println(columnName + " does not exist");
+                throw new FkNotPresentAsPkException();
+            }
+        } else if (columnName == "TIER") {
+            if (!this.checkIfTableHasValue("TIER", columnName, newValue)){
+                System.out.println(columnName + " does not exist");
+                throw new FkNotPresentAsPkException();
+            }
+        }
+
+        JSONObject result = new JSONObject();
+        String tableName = "TAXPAYER_HAS_RESIDEIN_GOVERNS3";
+        String query = "UPDATE " + tableName + " SET " + columnName + " = ? WHERE COUNTRY = ? AND tpID = ?";
+        PreparedStatement ps = this.connection.prepareStatement(query);
+        ps.setString(1, newValue);
+        ps.setString(2, country);
+        ps.setInt(3, Integer.parseInt(tpID));
+
+        int rowsAffected = ps.executeUpdate();
+        this.connection.commit();
+
+        result.put("success", rowsAffected > 0);
+        result.put("rowsAffected", rowsAffected);
+
+        if (rowsAffected == 0) {
+            result.put("message", "No records found for country: " + country);
+        }
+        this.close();
+        return result;
+    }
+
+    public boolean checkIfTableHasValue(String tableName, String columnName, String newValue) {
+        if (this.connection == null) {
+            this.connect();
+        }
+
+       String query =  null;
+
+        if (columnName == "COUNTRY") {
+            query = "SELECT * FROM " + tableName + " WHERE " + columnName + " = '" + newValue + "'";
+        } else if (columnName == "TIER") {
+            query = "SELECT * FROM " + tableName + " WHERE " + columnName + " = " + newValue;
+        }
+
+        try (PreparedStatement ps = this.connection.prepareStatement(query)) {
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+            return false;
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
             return false;
         } finally {
             this.close();

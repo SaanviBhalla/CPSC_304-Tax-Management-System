@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
+import java.util.ServiceLoader;
 
 @RestController
 @RequestMapping("/api")
@@ -170,6 +171,21 @@ public class ApiController {
             System.out.println("Error: " + e.getMessage());
         }
         return false;
+    }
+
+    @PutMapping("update/{country}/{tpID}/{columnName}/{newValue}")
+    public String update(@PathVariable String country, @PathVariable String tpID, @PathVariable String columnName, @PathVariable String newValue) {
+        DatabaseConnectionHandler db = new DatabaseConnectionHandler();
+        try {
+            JSONObject results = db.update(country, tpID, columnName, newValue);
+            System.out.println(results.toString());
+            return results.toString();
+        } catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+            return "{status: SQL-ERROR}";
+        } catch (FkNotPresentAsPkException e) {
+            return "{status: FkNotPresentAsPkException}";
+        }
     }
 
 }

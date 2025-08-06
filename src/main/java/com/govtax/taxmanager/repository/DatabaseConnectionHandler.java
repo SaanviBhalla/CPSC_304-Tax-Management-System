@@ -490,6 +490,7 @@ public class DatabaseConnectionHandler {
     // Effects: Returns the average number of assets per taxpayer for each tier in a given country.
     public JSONObject getAverageAssetsPerTier(String country) {
         JSONObject result = new JSONObject();
+        JSONObject result2 = new JSONObject();
         String createViewQuery = """
         CREATE VIEW AssetCountsPerTaxpayer AS
         SELECT tpID, COUNT(*) AS count
@@ -517,14 +518,17 @@ public class DatabaseConnectionHandler {
 
             PreparedStatement ps = this.connection.prepareStatement(selectQuery);
             ps.setString(1, country);
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                String tier = rs.getString("tier");
-                double avgAssets = rs.getDouble("avgAssetsPerTaxpayer");
-                result.put(tier, avgAssets);
+            result2 = executeQuery(ps, result);
+//            ResultSet rs = ps.executeQuery();
+//
+//            while (rs.next()) {
+//                String tier = rs.getString("tier");
+//                double avgAssets = rs.getDouble("avgAssetsPerTaxpayer");
+//                result.put(tier, avgAssets);
+//            }
+            if (this.connection == null) {
+                this.connect();
             }
-
             Statement dropStmt = this.connection.createStatement();
             dropStmt.execute(dropViewQuery);
 
@@ -534,7 +538,7 @@ public class DatabaseConnectionHandler {
             this.close();
         }
 
-        return result;
+        return result2;
     }
 
     // Effects: Displays the contents of a table for a country.
@@ -575,21 +579,17 @@ public class DatabaseConnectionHandler {
         StringBuilder query = new StringBuilder("SELECT * FROM PROJECTREPORT_MANAGES_HAS WHERE");
 
         for (JSONObject filter : filters) {
+            String column = filter.getString("column");
+            String operator = filter.getString("condition");
+            String value = filter.getString("value");
 
 
-            query.append(" ").append("?").append(" ").append("?").append(" ").append("?");
-        }
-
-        PreparedStatement ps = this.connection.prepareStatement(query.toString());
-        for (int i = 1; i <= filters.size(); i++) {
-            JSONObject filter = filters.get(i - 1);
-            ps.setString(i, filter.getString("column"));
-            ps.setString(i + 1, filter.getString("condition"));
-            ps.setString(i + 2, filter.getString("value"));
+            query.append(" ").append(operator).append(" ").append(column).append(" ").append(value);
         }
 
         System.out.println("Final Query: " + query);
-        return this.executeQuery(ps, data);
+        PreparedStatement ps = this.connection.prepareStatement(query.toString());
+        return executeQuery(ps, data);
     }
 
 
@@ -688,51 +688,44 @@ public class DatabaseConnectionHandler {
             this.connect();
         }
 
-        List<String> validList = List.of("INCOME","NAME",
-                "TAXFILEDSTATUS", "TIER", "INCOMEPERCENT", "COUNTRY");
+        List<String> validList = List.of("INCOME", "NAME", "TAXFILEDSTATUS", "TIER", "INCOMEPERCENT", "COUNTRY");
 
-        if (!validList.contains(columnName)) {
+        if (!validList.contains(columnName.toUpperCase())) {
             throw new SQLException("Invalid column name: " + columnName);
         }
 
-        if (columnName.equalsIgnoreCase("COUNTRY")) {
-            if (!this.checkIfTableHasValue("GOVERNMENT", columnName, newValue)){
-                System.out.println(columnName + " does not exist");
+        if ("COUNTRY".equals(columnName.toUpperCase())) {
+            if (!this.checkIfTableHasValue("GOVERNMENT", "COUNTRY", newValue)) {
                 throw new FkNotPresentAsPkException();
             }
-        } else if (columnName.equalsIgnoreCase("TIER")) {
-            if (!this.checkIfTableHasValue("TIER", columnName, newValue)){
-                System.out.println(columnName + " does not exist");
+        } else if ("TIER".equals(columnName.toUpperCase())) {
+            if (!this.checkIfTableHasValue("TIER", "TIER", newValue)) {
                 throw new FkNotPresentAsPkException();
             }
         }
 
         JSONObject result = new JSONObject();
-        String query = "UPDATE TAXPAYER_HAS_RESIDEIN_GOVERNS3  SET " + columnName + " = ? WHERE COUNTRY = ? AND tpID = ?";
+        String query = "UPDATE TAXPAYER_HAS_RESIDEIN_GOVERNS3 SET " + columnName + " = ? WHERE COUNTRY = ? AND tpID = ?";
         PreparedStatement ps = this.connection.prepareStatement(query);
-        ps.setString(1, columnName);
+
         String columnType = this.getTypeOfColumnName("TAXPAYER_HAS_RESIDEIN_GOVERNS3", columnName);
         if (columnType != null) {
-            if (columnType.equalsIgnoreCase("string")) {
-                ps.setString(2, newValue);
-            } else if (columnType.equalsIgnoreCase("integer")) {
-                ps.setInt(2, Integer.parseInt(newValue));
+            if ("STRING".equals(columnType)) {
+                ps.setString(1, newValue);
+            } else if ("INTEGER".equals(columnType)) {
+                ps.setInt(1, Integer.parseInt(newValue));
             } else {
-                ps.setDouble(2, Double.parseDouble(newValue));
+                ps.setDouble(1, Double.parseDouble(newValue));
             }
         }
-        ps.setString(3, country);
-        ps.setInt(4, Integer.parseInt(tpID));
+        ps.setString(2, country);
+        ps.setInt(3, Integer.parseInt(tpID));
 
         int rowsAffected = ps.executeUpdate();
         this.connection.commit();
 
         result.put("success", rowsAffected > 0);
         result.put("rowsAffected", rowsAffected);
-
-        if (rowsAffected == 0) {
-            result.put("message", "No records found for country: " + country);
-        }
         this.close();
         return result;
     }
@@ -747,7 +740,7 @@ public class DatabaseConnectionHandler {
             return false;
         }
 
-       String query =  "SELECT * FROM ? WHERE ? = ?";
+       String query =  "SELECT * FROM " + tableName + " WHERE ? = ?";
 
 
         try (PreparedStatement ps = this.connection.prepareStatement(query)) {
@@ -774,6 +767,10 @@ public class DatabaseConnectionHandler {
     private String getTypeOfColumnName(String tableName, String columnName) {
         if (this.connection == null) {
             this.connect();
+        }
+
+        if (!this.checkIfColumnsExistInTable(tableName, new String[]{columnName})) {
+           return null;
         }
 
         try {

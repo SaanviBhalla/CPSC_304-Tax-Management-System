@@ -196,7 +196,7 @@ public class DatabaseConnectionHandler {
         return tableNames;
     }
 
-    // Effects: returns taxpayers by their tax filed status.
+    // Effects: returns taxpayers by their tax filed status. Added as a separate filter query.
     public JSONObject getTaxPayersByStatus(int status, String country) throws SQLException {
         JSONObject resultJson = new JSONObject();
         if (this.connection == null) {
@@ -270,7 +270,7 @@ public class DatabaseConnectionHandler {
     }
 
     // Effects: Returns the total asset cost for each taxpayer in a given country that exceeds a specified cost.
-    // Fulfills the Aggregation with Having query requirement.
+    // Fulfills the Aggregation with Having and Join query requirement.
     public JSONObject totalAssetCost(int cost, String country) {
         JSONObject result = new JSONObject();
         try {
@@ -367,6 +367,7 @@ public class DatabaseConnectionHandler {
         this.createTables();
     }
 
+    // Effects: returns the Column Names of a table. Fulfills the PROJECTION query requirement.
     public List<String> getColumnNames(String tableName) {
         if (this.connection == null) {
             this.connect();
@@ -414,7 +415,7 @@ public class DatabaseConnectionHandler {
         return results;
     }
 
-
+    // Effects: returns taxpayers grouped by their region (tier) for a given country. Fulfills the Aggregation with Group By requirement.
     public JSONObject getRegionSummary(String country) {
         JSONObject groupedResult = new JSONObject();
 
@@ -488,6 +489,7 @@ public class DatabaseConnectionHandler {
     }
 
     // Effects: Returns the average number of assets per taxpayer for each tier in a given country.
+    // Fulfills the Nested Aggregation with GROUP BY requirement.
     public JSONObject getAverageAssetsPerTier(String country) {
         JSONObject result = new JSONObject();
         JSONObject result2 = new JSONObject();
@@ -541,7 +543,7 @@ public class DatabaseConnectionHandler {
         return result2;
     }
 
-    // Effects: Displays the contents of a table for a country.
+    // Effects: Displays the contents of a table for a country. Fulfills the PROJECTION query requirement.
     public JSONObject displayTable(String tableName, String country) throws SQLException {
         if (this.connection == null) {
             this.connect();
@@ -569,7 +571,7 @@ public class DatabaseConnectionHandler {
         return executeQuery(ps, data);
     }
 
-    // Effects: Executes a SELECT query with filters provided.
+    // Effects: Executes a SELECT query with filters provided. Fulfills the SELECT query requirement.
     public JSONObject executeSelectQuery(List<JSONObject> filters) throws SQLException {
         if (this.connection == null) {
             this.connect();
@@ -593,7 +595,7 @@ public class DatabaseConnectionHandler {
     }
 
 
-    // Effects: Executes a query.
+    // Effects: Helper method to execute queries.
     private JSONObject executeQuery(PreparedStatement preparedStatement, JSONObject data) throws SQLException {
         if (this.connection == null) {
             this.connect();
@@ -731,6 +733,7 @@ public class DatabaseConnectionHandler {
     }
 
 
+    // Effects: Helper method to check if a table has a specific value in a column.
     private boolean checkIfTableHasValue(String tableName, String columnName, String newValue) {
         if (this.connection == null) {
             this.connect();
@@ -764,6 +767,7 @@ public class DatabaseConnectionHandler {
         }
     }
 
+    // Effects: Helper method to get the type of a column in a table.
     private String getTypeOfColumnName(String tableName, String columnName) {
         if (this.connection == null) {
             this.connect();
@@ -802,6 +806,7 @@ public class DatabaseConnectionHandler {
         }
     }
 
+    // Effects: Helper method to check if a table exists in the database.
     private boolean checkIfTableExists(String tableName) {
         if (this.connection == null) {
             this.connect();
@@ -822,6 +827,7 @@ public class DatabaseConnectionHandler {
         }
     }
 
+    // Effects: Helper method to check if specific columns exist in a table.
     private boolean checkIfColumnsExistInTable(String tableName, String[] columnNames) {
         if (this.connection == null) {
             this.connect();

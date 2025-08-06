@@ -154,15 +154,22 @@ public class ApiController {
         return results.toString();
     }
 
-    @GetMapping("/login/{country}/{password}")
-    public String login(@PathVariable String country, @PathVariable String password) {
+    @GetMapping("/login")
+    public Boolean login(@RequestParam String country, @RequestParam String password) {
         DatabaseConnectionHandler db = new DatabaseConnectionHandler();
-        boolean success = db.verifyLogin(country, password);
-        if (success) {
-            return "{\"status\":\"SUCCESS\"}";
-        } else {
-            return "{\"status\":\"FAIL\"}";
+        try {
+            boolean success = db.verifyLogin(country, password);
+            if (success) {
+                System.out.println("{\"status\":\"SUCCESS\"}");
+                return success;
+            } else {
+                System.out.println("{\"status\":\"FAIL\"}");
+                return success;
+            }
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
         }
+        return false;
     }
 
 }

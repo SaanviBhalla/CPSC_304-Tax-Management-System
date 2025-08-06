@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+</head>
+<link rel="stylesheet" href="styles/login.css">
+<body>
+<div class="container">
+  <h3><center>Login to your Government Account</center></h3>
+  <div id="error-message" style="color: red; margin-bottom: 20px;"></div>
+  <form id="login-form">
+    <label for="country">Country:</label>
+    <input type="text" id="country" name="country" required>
+
+    <label for="password">Password:</label>
+    <input type="password" id="password" name="password" required>
+
+<!--    <button class="action-btn" type="submit">Login</button>-->
+    <div class = "button-space">
+      <a class="navigate-link" onclick = login()>Login</a>
+    </div>
+  </form>
+</div>
+<script type="module" src="javascript/login.js"></script>
+</body>
+</html>

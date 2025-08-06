@@ -6,7 +6,7 @@ if (!country) {
     alert("Please log in again.");
 }
 
- // Default API endpoint with country
+// Default API endpoint with country
 const tableApi = `http://localhost:8080/api/displayTable/${country}?tableName=TAXPAYER_HAS_RESIDEIN_GOVERNS3`;
 
 
@@ -115,6 +115,9 @@ async function handleFilterChange() {
         case "assetHave":
             window.location.href = "assetHave.html";
             break;
+        case "avgAsset":
+            apiUrl = `http://localhost:8080/api/filter/${country}/averageassets`;
+            break;
         default:
             console.error("Unknown filter option selected:", newSelectedVal);
             showError("Invalid selection. Please choose a valid option.");
@@ -140,4 +143,4 @@ window.onload = async ()=> {
 }
 
 window.handleFilterChange = handleFilterChange;
-// const tableApi = `/api/displayTable?tableName=TAXPAYER_HAS_RESIDEIN_GOVERNS3`
+// const tableApi = /api/displayTable?tableName=TAXPAYER_HAS_RESIDEIN_GOVERNS3

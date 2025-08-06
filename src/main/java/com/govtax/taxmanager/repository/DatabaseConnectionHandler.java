@@ -480,6 +480,7 @@ public class DatabaseConnectionHandler {
 
     public JSONObject getAverageAssetsPerTier(String country) {
         JSONObject result = new JSONObject();
+        JSONObject result2 = new JSONObject();
         String createViewQuery = """
         CREATE VIEW AssetCountsPerTaxpayer AS
         SELECT tpID, COUNT(*) AS count
@@ -507,14 +508,17 @@ public class DatabaseConnectionHandler {
 
             PreparedStatement ps = this.connection.prepareStatement(selectQuery);
             ps.setString(1, country);
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                String tier = rs.getString("tier");
-                double avgAssets = rs.getDouble("avgAssetsPerTaxpayer");
-                result.put(tier, avgAssets);
+            result2 = executeQuery(ps, result);
+//            ResultSet rs = ps.executeQuery();
+//
+//            while (rs.next()) {
+//                String tier = rs.getString("tier");
+//                double avgAssets = rs.getDouble("avgAssetsPerTaxpayer");
+//                result.put(tier, avgAssets);
+//            }
+            if (this.connection == null) {
+                this.connect();
             }
-
             Statement dropStmt = this.connection.createStatement();
             dropStmt.execute(dropViewQuery);
 
@@ -524,7 +528,7 @@ public class DatabaseConnectionHandler {
             this.close();
         }
 
-        return result;
+        return result2;
     }
 
     public JSONObject displayTable(String tableName, String country) throws SQLException {

@@ -270,11 +270,12 @@ public class DatabaseConnectionHandler {
             if (this.connection == null) {
                 this.connect();
             }
-            String query = "SELECT tpID, SUM(Cost) AS totalAssetCost " +
-                    "FROM Assets_Have " +
-                    "WHERE country = '" + country + "' " +
-                    "GROUP BY tpID " +
-                    "HAVING SUM(Cost) > " + cost;
+            String query = "SELECT ah.tpID, SUM(ah.Cost) AS totalAssetCost " +
+                    "FROM Assets_Have ah " +
+                    "JOIN TaxPayer_Has_ResideIn_Governs3 tp ON ah.tpID = tp.tpID " +
+                    "WHERE tp.country = '" + country + "' " +
+                    "GROUP BY ah.tpID " +
+                    "HAVING SUM(ah.Cost) > " + cost;
             Statement stmt = this.connection.createStatement();
             ResultSet rs = stmt.executeQuery(query);
             while (rs.next()) {
@@ -544,8 +545,7 @@ public class DatabaseConnectionHandler {
             ps = this.connection.prepareStatement(sQuery);
             ps.setString(1, tableName);
         }
-
-        this.close();
+      
         return executeQuery(ps, data);
     }
 
@@ -592,11 +592,11 @@ public class DatabaseConnectionHandler {
             for (String column : columns) {
                 row.put(column, prs.getObject(column));
             }
-            rows.put(row);
+            data.put("rows", rows);
+            return data;
+        } finally {
+            this.close();
         }
-        data.put("rows", rows);
-        this.close();
-        return data;
     }
 
     public JSONObject getManagersWhoCompletedAllProjects(String country) throws SQLException {

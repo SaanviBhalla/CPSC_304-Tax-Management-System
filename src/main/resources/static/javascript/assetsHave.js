@@ -1,13 +1,19 @@
 function fetchTotalAssetCost() {
-    const costInput = document.getElementById('cost').value;
+    const costInput = document.getElementById('cost').value.trim();
     const resultDiv = document.getElementById('result');
+    const country = localStorage.getItem("loggedInCountry");
+
+    if (!country) {
+        resultDiv.innerHTML = "<div style='text-align:center;'>Please log in again.</div>";
+        return;
+    }
 
     if (costInput.trim() === "" || isNaN(costInput)) {
         resultDiv.innerHTML = "<div style='text-align:center;'>Invalid input.</div>";
         return;
     }
     resultDiv.textContent = "Loading...";
-    fetch(`http://localhost:8080/totalAssetCost?cost=${costInput}`)
+    fetch(`http://localhost:8080/totalAssetCost/${country}?cost=${costInput}`)
         .then(response => response.json())
         .then(data => {
             let table = `

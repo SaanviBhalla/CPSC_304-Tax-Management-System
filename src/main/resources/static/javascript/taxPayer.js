@@ -1,5 +1,15 @@
 import {displayTable, getColumns, showError} from "./selectionQuery.js";
 
+//  Get country once at top
+const country = localStorage.getItem("loggedInCountry");
+if (!country) {
+    alert("Please log in again.");
+}
+
+ // Default API endpoint with country
+const tableApi = `http://localhost:8080/api/displayTable/${country}?tableName=TAXPAYER_HAS_RESIDEIN_GOVERNS3`;
+
+
 function displayTable2(data) {
     if (data === null || data === undefined) {
         console.log("Error, data is null and can't be displayed");
@@ -82,33 +92,47 @@ function fetchTaxSelection(selectedVal) {
 
 async function handleFilterChange() {
     const newSelectedVal = document.getElementById("filter-options").value;
-    let filterSelected = localStorage.getItem("selected");
-    if (filterSelected) {
-        localStorage.setItem("selected", newSelectedVal);
-    }
-    let data;
+    // const country = localStorage.getItem("loggedInCountry");
+    // if (!country) {
+    //     alert("Please log in again.");
+    //     return;
+    // }
+
+    let apiUrl;
     switch (newSelectedVal) {
         case "default":
-            data = await fetchTableData(tableApi);
-            displayTable(data);
-        case "http://localhost:8080/api/filter/taxFiled":
-            data = await fetchTaxSelection(newSelectedVal);
-            displayTable(data);
+            apiUrl = tableApi;
             break;
-        case "http://localhost:8080/api/filter/taxNotFiled":
-            data = await fetchTaxSelection(newSelectedVal);
-            displayTable(data);
+        case "taxFiled":
+            apiUrl = `http://localhost:8080/api/filter/taxFiled/${country}`;
             break;
-        case "http://localhost:8080/api/filter/Canada/regions":
-            data = await fetchTableData("http://localhost:8080/api/filter/Canada/regions")
-            displayTable2(data);
+        case "taxNotFiled":
+            apiUrl = `http://localhost:8080/api/filter/taxNotFiled/${country}`;
+            break;
+        case "groupByRegion":
+            apiUrl = `http://localhost:8080/api/filter/${country}/regions`;
+            break;
+        case "assetHave":
+            window.location.href = "assetHave.html";
             break;
         default:
             console.error("Unknown filter option selected:", newSelectedVal);
             showError("Invalid selection. Please choose a valid option.");
+            return;
     }
 
+    // Fetch and display table
+    let data;
+    if (newSelectedVal === "groupByRegion") {
+        data = await fetchTableData(apiUrl);
+        displayTable2(data);
+    } else {
+        data = await fetchTaxSelection(apiUrl);
+        console.log(apiUrl);
+        displayTable(data);
+    }
 }
+
 
 window.onload = async ()=> {
     const initData = await fetchTableData(tableApi);
@@ -116,4 +140,4 @@ window.onload = async ()=> {
 }
 
 window.handleFilterChange = handleFilterChange;
-const tableApi = `/api/displayTable?tableName=TAXPAYER_HAS_RESIDEIN_GOVERNS3`
+// const tableApi = `/api/displayTable?tableName=TAXPAYER_HAS_RESIDEIN_GOVERNS3`

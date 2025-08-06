@@ -23,6 +23,7 @@ public class HelloController {
         return dotenv.get("DB_USER");
     }
 
+    // Effects: Returns a list of all table names in the database.
     @GetMapping("/getTableNames")
     public String tables() {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -35,6 +36,7 @@ public class HelloController {
         return string.toString();
     }
 
+    // Effects: Drops all tables in the database.
     @PostMapping("/dropTables")
     public String dropTables() {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -49,6 +51,7 @@ public class HelloController {
         }
     }
 
+    // Effects: Creates tables in the database if they do not already exist.
     @PostMapping("/createTables")
     public String createTables() {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -65,7 +68,7 @@ public class HelloController {
         }
     }
 
-
+    // Effects: Resets the database by dropping all tables and repopulating them with initial data.
     @PostMapping("/reset")
     public String resetDatabase() {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -74,6 +77,7 @@ public class HelloController {
         return "Database has been reset. Dropping all tables and repopulating them with initial data.";
     }
 
+    // Effects: Returns a list of column names for the specified table.
     @GetMapping("/getColumns")
     public List<String> getColumns(String tableName) {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -89,6 +93,7 @@ public class HelloController {
         return columns;
     }
 
+    // Effects: Returns data for the specified columns in the specified table.
     @GetMapping("/getData")
     public List<String> getData(String tableName, String columns) {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -103,6 +108,7 @@ public class HelloController {
         return data;
     }
 
+    // Effects: Inserts a new taxpayer into the specified country's taxpayer table.
     @PostMapping("/insertTaxPayer/{country}")
     public String insertTaxPayer(
             @RequestParam int tpID,
@@ -119,12 +125,14 @@ public class HelloController {
         return dbHandler.insertTaxPayer(tpID, income, name, taxFiledStatus, tier, incomePercent, country).toString();
     }
 
+    // Effects: Deletes the taxpayer with the specified tpID from the database for the given country.
     @DeleteMapping("/deleteTaxPayer/{country}")
     public String deleteTaxPayer(@RequestParam int tpID, @PathVariable String country) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
         return dbHandler.deleteTaxPayer(tpID, country).toString();
     }
 
+    // Effects: Returns taxpayers' ID whose total asset cost exceeds the given cost threshold for the specified country.
     @GetMapping("/totalAssetCost/{country}")
     public String totalAssetCost(@PathVariable String country, @RequestParam int cost) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();

@@ -20,6 +20,7 @@ import java.util.ServiceLoader;
 @RequestMapping("/api")
 public class ApiController {
 
+    // Effects: Returns summary dashboard information for the given country.
     @GetMapping("/government/{country}")
     public String fetchGovernment(@PathVariable("country") String country) {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -35,7 +36,7 @@ public class ApiController {
         }
     }
 
-
+    // Effects: Returns asset summary by region for the specified country.
     @GetMapping("/filter/{country}/regions")
     public String fetchGovernmentRegion (@PathVariable("country") String country) {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -53,6 +54,7 @@ public class ApiController {
         return results.toString();
     }
 
+    // Effects: Returns the average income of taxpayers per tier for the given country.
     @GetMapping("filter/{country}/averageincome")
     public String averageIncomePerTier(@PathVariable("country") String country) {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -69,6 +71,7 @@ public class ApiController {
         return results.toString();
     }
 
+    // Effects: Returns the average assets of taxpayers per tier for the given country.
     @GetMapping("filter/{country}/averageassets")
     public String averageAssetsPerTier(@PathVariable("country") String country) {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -85,6 +88,7 @@ public class ApiController {
         return results.toString();
     }
 
+    // Effects: Returns all rows from the specified table based on the given country.
     @GetMapping({"/displayTable", "/displayTable/{country}"})
     public String displayTable(@RequestParam String tableName, @PathVariable(required = false) String country) {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -97,6 +101,7 @@ public class ApiController {
         }
     }
 
+    // Effects: Executes a SELECT query based on the provided filters.
     @PostMapping("/selectQuery")
     public String selectQuery(@RequestBody String filters) {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -117,6 +122,7 @@ public class ApiController {
         }
     }
 
+    // Effects: Returns taxpayers who have filed taxes in the specified country.
     @GetMapping("/filter/taxFiled/{country}")
     public String getTaxFiled(@PathVariable("country") String country) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
@@ -129,6 +135,7 @@ public class ApiController {
         }
     }
 
+    // Effects: Returns taxpayers who have not filed taxes in the specified country.
     @GetMapping("/filter/taxNotFiled/{country}")
     public String getTaxNotFiled(@PathVariable("country") String country) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
@@ -141,6 +148,7 @@ public class ApiController {
         }
     }
 
+    // Effects: Returns all managers in the specified country who are assigned to a completed project.
     @GetMapping("/managers/{country}/allCompletedProjects")
     public String getManagersWithAllCompletedProjects(@PathVariable("country") String country) {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -155,6 +163,7 @@ public class ApiController {
         return results.toString();
     }
 
+    // Effects: Verifies login credentials. Returns true if successful, false otherwise.
     @GetMapping("/login")
     public Boolean login(@RequestParam String country, @RequestParam String password) {
         DatabaseConnectionHandler db = new DatabaseConnectionHandler();
@@ -173,6 +182,7 @@ public class ApiController {
         return false;
     }
 
+    // Effects: Updates a specific column in the taxpayer table for the given country and taxpayer ID.
     @PutMapping("update/{country}/{tpID}/{columnName}/{newValue}")
     public String update(@PathVariable String country, @PathVariable String tpID, @PathVariable String columnName, @PathVariable String newValue) {
         DatabaseConnectionHandler db = new DatabaseConnectionHandler();

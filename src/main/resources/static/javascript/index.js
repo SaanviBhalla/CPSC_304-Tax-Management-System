@@ -1,4 +1,4 @@
-import {displayTable} from "./selectionQuery.js";
+import {displayTable, getColumns} from "./selectionQuery.js";
 import {fetchTableData} from "./taxPayer.js";
 
 
@@ -79,17 +79,49 @@ function renderBudgetChart(data) {
 }
 
 function renderProjectLinks(projects) {
-    const list = document.getElementById('projectList');
-    list.innerHTML = '';
-    projects.forEach(project => {
-        const li = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = `project_report_${project.pID}.html`;
-        // link.textContent = project.name;
-        // link.target = "_blank";
-        li.appendChild(link);
-        list.appendChild(li);
+    // const list = document.getElementById('projectList');
+
+    const projectTable = document.getElementById('projectTable');
+    const existingPTable = projectTable.querySelector('table');
+    if (existingPTable) {
+        projectTable.removeChild(existingPTable);
+    }
+
+    const table = document.createElement('table');
+    const columns = ["PID", "Manager Name", "Start Date", "Est. End Date"];
+
+    const headerRow = document.createElement('tr');
+
+    columns.forEach(column => {
+        const th = document.createElement('th');
+        th.textContent = column;
+        headerRow.appendChild(th);
     });
+    table.appendChild(headerRow);
+
+    projects.forEach(project => {
+        const rowElement = document.createElement('tr');
+        [project.pID, project.ManagerName, project.StartDate, project.EstEndDate].forEach(value => {
+            const td = document.createElement('td');
+            td.textContent = value !== undefined ? value : 'N/A';
+            rowElement.appendChild(td);
+        });
+        table.appendChild(rowElement);
+    });
+    projectTable.appendChild(table);
+    projectTable.style.display = 'block'; // Show the table container
+    console.log("Table displayed successfully");
+
+    // list.innerHTML = '';
+    // projects.forEach(project => {
+    //     const li = document.createElement('li');
+    //     const link = document.createElement('a');
+    //     link.href = `project_report_${project.pID}.html`;
+    //     // link.textContent = project.name;
+    //     // link.target = "_blank";
+    //     li.appendChild(link);
+    //     list.appendChild(li);
+    // });
 }
 
 function commenceProject() {

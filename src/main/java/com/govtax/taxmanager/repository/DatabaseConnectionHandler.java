@@ -1,7 +1,4 @@
 package com.govtax.taxmanager.repository;
-import com.fasterxml.jackson.databind.util.JSONPObject;
-import com.govtax.taxmanager.Model.Government;
-import com.govtax.taxmanager.Model.Project_Commences;
 import io.github.cdimascio.dotenv.Dotenv;
 
 import java.io.BufferedReader;
@@ -14,8 +11,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.json.JSONArray;
-import org.json.JSONObject;
-
 import org.json.JSONObject;
 
 public class DatabaseConnectionHandler {
@@ -227,32 +222,16 @@ public class DatabaseConnectionHandler {
     }
 
 
-    public JSONObject getTaxPayersByStatus(int status) {
+    public JSONObject getTaxPayersByStatus(int status) throws SQLException {
         JSONObject resultJson = new JSONObject();
-        JSONArray jsonArray = new JSONArray();
-        try {
-            if (this.connection == null) {
-                this.connect();
-            }
-            String query = "SELECT tpID, Name, Income, TaxFiledStatus " +
-                    "FROM TaxPayer_Has_ResideIn_Governs3 " +
-                    "WHERE TaxFiledStatus = " + status;
-            PreparedStatement ps = connection.prepareStatement(query);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                JSONObject row = new JSONObject();
-                row.put("tpID", rs.getInt("tpID"));
-                row.put("Name", rs.getString("Name"));
-                row.put("Income", rs.getFloat("Income"));
-                row.put("TaxFiledStatus", rs.getInt("TaxFiledStatus"));
-                jsonArray.put(row);
-            }
-            resultJson.put("taxPayers", jsonArray);
-        } catch (SQLException e) {
-            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+        if (this.connection == null) {
+            this.connect();
         }
-        this.close();
-        return resultJson;
+        String squery = "SELECT tpID, Name, Income, TaxFiledStatus " +
+                "FROM TaxPayer_Has_ResideIn_Governs3 " +
+                "WHERE TaxFiledStatus = " + status;
+        StringBuilder queryBuilder = new StringBuilder(squery);
+        return this.executeQuery(queryBuilder, resultJson);
     }
 
     public JSONObject insertTaxPayer(int tpID, double income, String name, int taxFiledStatus,
@@ -312,12 +291,14 @@ public class DatabaseConnectionHandler {
             if (this.connection == null) {
                 this.connect();
             }
+
             String query = "SELECT tpID, SUM(Cost) AS totalAssetCost " +
                     "FROM Assets_Have " +
                     "GROUP BY tpID " +
                     "HAVING SUM(Cost) > " + cost;
             Statement stmt = this.connection.createStatement();
             ResultSet rs = stmt.executeQuery(query);
+
             while (rs.next()) {
                 int tpID = rs.getInt("tpID");
                 double totalCost = rs.getDouble("totalAssetCost");
@@ -440,6 +421,127 @@ public class DatabaseConnectionHandler {
         return results;
     }
 
+
+    public JSONObject getRegionSummary(String country) {
+        JSONObject groupedResult = new JSONObject();
+
+        String query = """
+            SELECT tier, tpID, Name
+            FROM TaxPayer_Has_ResideIn_Governs3
+            WHERE country = ?
+            GROUP BY tier, tpID, Name
+        """;
+
+        try {
+            if (this.connection == null) {
+                this.connect();
+            }
+
+            PreparedStatement ps = this.connection.prepareStatement(query);
+            ps.setString(1, country);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String region = rs.getString("tier");
+
+                JSONObject taxpayer = new JSONObject();
+                taxpayer.put("tpID", rs.getInt("tpID"));
+                taxpayer.put("Name", rs.getString("Name"));
+
+                if (!groupedResult.has(region)) {
+                    groupedResult.put(region, new JSONArray());
+                }
+                groupedResult.getJSONArray(region).put(taxpayer);
+            }
+            this.close();
+        }   catch (SQLException e) {
+            System.out.println("SQL Error: " + e.getMessage());
+            this.close();
+        }
+        return groupedResult;
+    }
+
+    public JSONObject getAverageIncomePerTier(String country) {
+        JSONObject result = new JSONObject();
+        String query = """
+            SELECT tier, AVG(Income)
+            FROM TaxPayer_Has_ResideIn_Governs3
+            WHERE country = ?
+            GROUP BY tier
+        """;
+        try {
+            if (this.connection == null) {
+                this.connect();
+            }
+
+            PreparedStatement ps = this.connection.prepareStatement(query);
+            ps.setString(1, country);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String bracket = rs.getString("tier");
+                double avgIncome = rs.getDouble("AVG(Income)");
+                result.put(bracket, avgIncome);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("SQL Error: " + e.getMessage());
+        } finally {
+            this.close();
+        }
+
+        return result;
+    }
+
+    public JSONObject getAverageAssetsPerTier(String country) {
+        JSONObject result = new JSONObject();
+        String createViewQuery = """
+        CREATE VIEW AssetCountsPerTaxpayer AS
+        SELECT tpID, COUNT(*) AS count
+        FROM Assets_Have
+        GROUP BY tpID
+    """;
+
+        String selectQuery = """
+        SELECT tp.tier, AVG(ac.count) AS avgAssetsPerTaxpayer
+        FROM AssetCountsPerTaxpayer ac
+        JOIN TaxPayer_Has_ResideIn_Governs3 tp ON ac.tpID = tp.tpID
+        WHERE tp.country = ?
+        GROUP BY tp.tier
+    """;
+
+        String dropViewQuery = "DROP VIEW AssetCountsPerTaxpayer";
+
+        try {
+            if (this.connection == null) {
+                this.connect();
+            }
+
+            Statement createStmt = this.connection.createStatement();
+            createStmt.execute(createViewQuery);
+
+            PreparedStatement ps = this.connection.prepareStatement(selectQuery);
+            ps.setString(1, country);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String tier = rs.getString("tier");
+                double avgAssets = rs.getDouble("avgAssetsPerTaxpayer");
+                result.put(tier, avgAssets);
+            }
+
+            Statement dropStmt = this.connection.createStatement();
+            dropStmt.execute(dropViewQuery);
+
+        } catch (SQLException e) {
+            System.out.println("SQL Error: " + e.getMessage());
+        } finally {
+            this.close();
+        }
+
+        return result;
+    }
+
     public JSONObject displayTable(String tableName) throws SQLException {
         if (this.connection == null) {
             this.connect();
@@ -447,6 +549,7 @@ public class DatabaseConnectionHandler {
         JSONObject data = new JSONObject();
         String sQuery = "SELECT * FROM " + tableName;
         StringBuilder query = new StringBuilder(sQuery);
+        this.close();
         return executeQuery(query, data);
     }
 
@@ -468,6 +571,7 @@ public class DatabaseConnectionHandler {
         }
 
         System.out.println("Final Query: " + query);
+        this.close();
 
         return executeQuery(query, data);
     }
@@ -498,5 +602,49 @@ public class DatabaseConnectionHandler {
         return data;
     }
 
+    public JSONObject getManagersWhoCompletedAllProjects(String country) {
+        JSONObject result = new JSONObject();
+        String query = String.format(
+            "SELECT DISTINCT pc.pID, pc.ManagerName " +
+            "FROM Project_Commences pc " +
+            "WHERE pc.country = '%s' " +
+            "  AND NOT EXISTS ( " +
+            "    SELECT p1.pID " +
+            "    FROM Project_Commences p1 " +
+            "    WHERE p1.country = '%s' AND p1.ManagerName = pc.ManagerName " +
+            "    MINUS " +
+            "    SELECT pr.pID " +
+            "    FROM ProjectReport_Manages_Has pr, Project_Commences p2 " +
+            "    WHERE pr.CompletionStatus = 'Completed' " +
+            "      AND pr.country = '%s' " +
+            "      AND pr.PID = p2.PID " +
+            ")",
+            country, country, country
+        );
+
+
+        try{
+            if (this.connection == null) {
+                this.connect();
+            }
+
+            StringBuilder query2 = new StringBuilder(query);
+            return executeQuery(query2, result);
+
+//            ResultSet rs = ps.executeQuery();
+//            while (rs.next()) {
+//                int pID = rs.getInt("pID");
+//                String managerName = rs.getString("ManagerName");
+//                result.put(String.valueOf(pID), managerName);
+//            }
+
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+
+        } finally {
+            this.close();
+        }
+        return result;
+    }
 }
 

@@ -1,0 +1,77 @@
+body {
+    font-family: Arial, sans-serif;
+}
+
+.navigate-link {
+    text-decoration: none;
+    color: #fff;
+    background-color: #007bff;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    display: inline-block;
+    text-align: center;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.navigate-link:hover {
+    background-color: #0056b3;
+}
+
+.container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 20px;
+}
+.left-panel, .right-panel {
+    border: 2px solid #000;
+    padding: 20px;
+    width: 45%;
+}
+.budget {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+.progress-chart {
+    width: 550px;
+    height: 600px;
+    align-content: center;
+}
+.project-list {
+    list-style-type: none;
+    padding-left: 0;
+}
+.project-list li {
+    margin-bottom: 10px;
+}
+.action-buttons button {
+    margin-top: 20px;
+}
+
+.section-space {
+    margin-top: 35px;
+}
+
+.button-space {
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+table th {
+    background-color: #f4f4f4;
+    color: #333;
+}

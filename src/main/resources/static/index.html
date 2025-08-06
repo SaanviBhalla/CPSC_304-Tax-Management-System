@@ -4,30 +4,35 @@
     <meta charset="UTF-8">
     <title>Government Dashboard</title>
 </head>
-<link rel="stylesheet" href="styles%20/government.css">
+<link rel="stylesheet" href="styles/index.css">
 <body>
-<h1><center>Government of Canada</center></h1>
+<div id = "error-message"></div>
 <div class="container">
-    <!-- Left Panel -->
     <div class="left-panel">
         <div class="budget">Budget: $<span id="budget">0</span></div>
         <canvas id="progressChart" class="progress-chart"></canvas>
     </div>
 
-    <!-- Right Panel -->
     <div class="right-panel">
         <h3>Projects</h3>
         <ul id="projectList" class="project-list">
-            <!-- Projects will be listed here -->
         </ul>
         <div class="action-buttons">
             <button onclick="commenceProject()">Commence New Project</button>
         </div>
+        <a href="taxPayer.html" class="navigate-link">Tax Payer Information</a>
+        <div>
+        <h3 class="section-space">List of Commendable Managers</h3>
+        Managers who have all completed projects
+            <div class = "button-space">
+                <a class="navigate-link" onclick = loadManagerNames()>Load Manager Names</a>
+            </div>
+        </div>
+        <div id = "tableContainer"></div>
     </div>
 </div>
 
-<!-- Chart.js + JS -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="javascript/government.js"></script>
+<script src="javascript/index.js" type="module"></script>
 </body>
 </html>

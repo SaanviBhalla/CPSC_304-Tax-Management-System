@@ -16,46 +16,46 @@ function fetchTableData() {
         });
 }
 
-function displayTable(data) {
+export function displayTable(data) {
     if (data === null || data === undefined || !data.columnNames || !Array.isArray(data.columnNames)
-    || !data.rows || !Array.isArray(data.rows)) {
-        console.log("Error, data is null and can't be displayed");
-        return;
-    }
+            || !data.rows || !Array.isArray(data.rows)) {
+            console.log("Error, data is null and can't be displayed");
+            return;
+        }
 
-    const tableContainer = document.getElementById('tableContainer');
-    const existingTable = tableContainer.querySelector('table');
-    if (existingTable) {
-        tableContainer.removeChild(existingTable);
-    }
+        const tableContainer = document.getElementById('tableContainer');
+        const existingTable = tableContainer.querySelector('table');
+        if (existingTable) {
+            tableContainer.removeChild(existingTable);
+        }
 
-    const table = document.createElement('table');
-    const columns = getColumns(data);
+        const table = document.createElement('table');
+        const columns = getColumns(data);
 
-    const headerRow = document.createElement('tr');
+        const headerRow = document.createElement('tr');
 
-    columns.forEach(column => {
-        const th = document.createElement('th');
-        th.textContent = column;
-        headerRow.appendChild(th);
-    });
-    table.appendChild(headerRow);
-
-    data.rows.forEach(row => {
-        const rowElement = document.createElement('tr');
         columns.forEach(column => {
-            const td = document.createElement('td');
-            td.textContent = row[column] !== undefined ? row[column] : 'N/A'; // Handle undefined values
-            rowElement.appendChild(td);
+            const th = document.createElement('th');
+            th.textContent = column;
+            headerRow.appendChild(th);
         });
-        table.appendChild(rowElement);
-    });
-    tableContainer.appendChild(table);
-    tableContainer.style.display = 'block'; // Show the table container
-    console.log("Table displayed successfully");
+        table.appendChild(headerRow);
+
+        data.rows.forEach(row => {
+            const rowElement = document.createElement('tr');
+            columns.forEach(column => {
+                const td = document.createElement('td');
+                td.textContent = row[column] !== undefined ? row[column] : 'N/A'; // Handle undefined values
+                rowElement.appendChild(td);
+            });
+            table.appendChild(rowElement);
+        });
+        tableContainer.appendChild(table);
+        tableContainer.style.display = 'block'; // Show the table container
+        console.log("Table displayed successfully");
 }
 
-function getColumns(data) {
+export function getColumns(data) {
     if (!data || !data.columnNames || !Array.isArray(data.columnNames)) {
         console.error("Error: Data does not contain valid columns.");
         return null;
@@ -168,7 +168,7 @@ async function executeQuery() {
     displayTable(data);
 }
 
-function showError(message) {
+export function showError(message) {
     const errorMessageDiv = document.getElementById('error-message');
     errorMessageDiv.textContent = message;
     errorMessageDiv.style.display = 'block'; // Show the error message

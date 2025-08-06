@@ -99,7 +99,6 @@ public class HelloController {
             return columns;
         } catch (Exception e) {
             databaseConnectionHandler.close();
-//            return "Error retrieving column names: " + e.getMessage();
         }
         return columns;
     }
@@ -116,20 +115,6 @@ public class HelloController {
             databaseConnectionHandler.close();
         }
         return data;
-    }
-
-    @GetMapping("/filter/taxFiled")
-    public String getTaxFiled() {
-        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
-        dbHandler.connect();
-        return dbHandler.getTaxPayersByStatus(1).toString();
-    }
-
-    @GetMapping("/filter/taxNotFiled")
-    public String getTaxNotFiled() {
-        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
-        dbHandler.connect();
-        return dbHandler.getTaxPayersByStatus(0).toString();
     }
 
     @PostMapping("/insertTaxPayer")
@@ -151,7 +136,6 @@ public class HelloController {
     @DeleteMapping("/deleteTaxPayer")
     public String deleteTaxPayer(@RequestParam int tpID) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
-        dbHandler.connect();
 
         return dbHandler.deleteTaxPayer(tpID).toString();
     }

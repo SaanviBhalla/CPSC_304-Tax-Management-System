@@ -116,11 +116,11 @@ public class ApiController {
         }
     }
 
-    @GetMapping("/filter/taxFiled")
-    public String getTaxFiled() {
+    @GetMapping("/filter/taxFiled/{country}")
+    public String getTaxFiled(@PathVariable("country") String country) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
         try {
-            JSONObject results = dbHandler.getTaxPayersByStatus(1);
+            JSONObject results = dbHandler.getTaxPayersByStatus(1, country);
             System.out.println(results.toString());
             return results.toString();
         } catch (SQLException e) {
@@ -128,11 +128,11 @@ public class ApiController {
         }
     }
 
-    @GetMapping("/filter/taxNotFiled")
-    public String getTaxNotFiled() {
+    @GetMapping("/filter/taxNotFiled/{country}")
+    public String getTaxNotFiled(@PathVariable("country") String country) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
         try {
-            JSONObject results = dbHandler.getTaxPayersByStatus(0);
+            JSONObject results = dbHandler.getTaxPayersByStatus(0, country);
             System.out.println(results.toString());
             return results.toString();
         } catch (SQLException e) {

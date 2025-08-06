@@ -1,36 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta charset="UTF-8">
     <title>Delete Taxpayer</title>
+    <link rel="stylesheet" href="styles/delete.css">
 </head>
 <body>
-<h3>Delete Taxpayer</h3>
-<form id="deleteForm">
-    <input type="text" name="tpID" placeholder="Enter tpID" required>
-    <button type="submit">Delete</button>
-</form>
+
+<h2>Delete Taxpayer By ID</h2>
+
+<div class="input-container">
+    <form id="deleteForm">
+        <input type="number" name="tpID" id="tpID" placeholder="Taxpayer ID" required>
+        <button type="submit" style="border: none">Delete</button>
+    </form>
+</div>
 
 <div id="deleteResult"></div>
 
-<script>
-    document.getElementById('deleteForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-
-        const formData = new FormData(this);
-        const params = new URLSearchParams(formData).toString();
-
-        fetch('http://localhost:8080/deleteTaxPayer/Canada?' + params, { method: 'DELETE' })
-            .then(response => response.json()) // parse JSON
-            .then(data => {
-                const resultDiv = document.getElementById('deleteResult');
-                if (data.success) {
-                    resultDiv.innerText = "Delete successful!";
-                } else {
-                    resultDiv.innerText = data.error || "Delete failed!";
-                }
-            })
-            .catch(err => document.getElementById('deleteResult').innerText = 'Error deleting taxpayer.');
-    });
-</script>
+<script src="javascript/delete.js" type="module"></script>
 </body>
 </html>

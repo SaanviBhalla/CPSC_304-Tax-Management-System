@@ -19,7 +19,7 @@
         const formData = new FormData(this);
         const params = new URLSearchParams(formData).toString();
 
-        fetch('http://localhost:8080/deleteTaxPayer?' + params, { method: 'DELETE' })
+        fetch('http://localhost:8080/deleteTaxPayer/Canada?' + params, { method: 'DELETE' })
             .then(response => response.json()) // parse JSON
             .then(data => {
                 const resultDiv = document.getElementById('deleteResult');

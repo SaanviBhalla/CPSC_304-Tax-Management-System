@@ -62,7 +62,7 @@
         <input type="text" name="taxFiledStatus" placeholder="Tax Filed Status (0 or 1)" required>
         <input type="text" name="tier" placeholder="Tier" required>
         <input type="text" step="0.1" name="incomePercent" placeholder="Income Percent" required>
-        <input type="text" name="country" placeholder="Country" required> <!-- Added country input -->
+        <input type="text" name="country" placeholder="Country" required>
         <button type="submit">Insert Taxpayer</button>
     </form>
 
@@ -71,12 +71,12 @@
 
 <script>
     document.getElementById('insertForm').addEventListener('submit', function(e) {
-        e.preventDefault(); // prevent page reload
+        e.preventDefault();
 
         const formData = new FormData(this);
         const params = new URLSearchParams(formData).toString();
 
-        fetch('http://localhost:8080/insertTaxPayer?' + params, { method: 'POST' })
+        fetch(`http://localhost:8080/insertTaxPayer/${country}` + params, { method: 'POST' })
             .then(response => response.json()) // parse as JSON
             .then(data => {
                 const resultDiv = document.getElementById('insertResult');
@@ -95,6 +95,12 @@
                 resultDiv.innerText = "Error inserting data.";
                 resultDiv.style.color = "red";
             });
+
+        const country = localStorage.getItem('loggedInCountry');
+        if (!country) {
+            alert("Please log in again.");
+            return;
+    }
     });
 </script>
 

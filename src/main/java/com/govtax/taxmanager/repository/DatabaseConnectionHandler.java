@@ -549,6 +549,7 @@ public class DatabaseConnectionHandler {
         JSONObject data = new JSONObject();
         String sQuery = "SELECT * FROM " + tableName;
         StringBuilder query = new StringBuilder(sQuery);
+        this.close();
         return executeQuery(query, data);
     }
 
@@ -570,6 +571,7 @@ public class DatabaseConnectionHandler {
         }
 
         System.out.println("Final Query: " + query);
+        this.close();
 
         return executeQuery(query, data);
     }
@@ -602,37 +604,39 @@ public class DatabaseConnectionHandler {
 
     public JSONObject getManagersWhoCompletedAllProjects(String country) {
         JSONObject result = new JSONObject();
-        String query = """
-SELECT DISTINCT pc.pID, pc.ManagerName
-FROM Project_Commences pc
-WHERE pc.country = ?
-  AND NOT EXISTS (
-    -- All projects under this manager in Canada
-    SELECT p1.pID
-    FROM Project_Commences p1
-    WHERE p1.country = ? AND p1.ManagerName = pc.ManagerName
-    MINUS
-    -- All completed projects under this manager in Canada
-    SELECT pr.pID
-    FROM ProjectReport_Manages_Has pr, Project_Commences p2
-    WHERE pr.CompletionStatus = 'Completed'
-      AND pr.country = ?
-      AND pr.PID = p2.PID
-)""";
+        String query = String.format(
+            "SELECT DISTINCT pc.pID, pc.ManagerName " +
+            "FROM Project_Commences pc " +
+            "WHERE pc.country = '%s' " +
+            "  AND NOT EXISTS ( " +
+            "    SELECT p1.pID " +
+            "    FROM Project_Commences p1 " +
+            "    WHERE p1.country = '%s' AND p1.ManagerName = pc.ManagerName " +
+            "    MINUS " +
+            "    SELECT pr.pID " +
+            "    FROM ProjectReport_Manages_Has pr, Project_Commences p2 " +
+            "    WHERE pr.CompletionStatus = 'Completed' " +
+            "      AND pr.country = '%s' " +
+            "      AND pr.PID = p2.PID " +
+            ")",
+            country, country, country
+        );
+
+
         try{
             if (this.connection == null) {
                 this.connect();
             }
-            PreparedStatement ps = this.connection.prepareStatement(query);
-            ps.setString(1, country);
-            ps.setString(2, country);
-            ps.setString(3, country);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                int pID = rs.getInt("pID");
-                String managerName = rs.getString("ManagerName");
-                result.put(String.valueOf(pID), managerName);
-            }
+
+            StringBuilder query2 = new StringBuilder(query);
+            return executeQuery(query2, result);
+
+//            ResultSet rs = ps.executeQuery();
+//            while (rs.next()) {
+//                int pID = rs.getInt("pID");
+//                String managerName = rs.getString("ManagerName");
+//                result.put(String.valueOf(pID), managerName);
+//            }
 
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());

@@ -39,7 +39,7 @@ function renderBudgetChart(data) {
     const totalSpent = data.projects.reduce((sum, p) => sum + p.totalInvestment, 0);
     const remainingBudget = data.budget - totalSpent;
 
-    const chartLabels = data.projects.map(p => p.name);
+    const chartLabels = data.projects.map(p => `Project ${p.pID}: ${p.ManagerName}`);
     chartLabels.push('Remaining Budget');
 
     const chartData = data.projects.map(p => p.totalInvestment || 0);

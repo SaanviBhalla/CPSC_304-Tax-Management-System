@@ -7,10 +7,9 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
+import oracle.jdbc.proxy.annotation.Pre;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -195,34 +194,6 @@ public class DatabaseConnectionHandler {
         return tableNames;
     }
 
-    public List<String> taxPayerHasResideInGoverns3() {
-        List<String> taxPayerHasResideInGoverns3 = new ArrayList<>();
-        try {
-            if (this.connection == null) {
-                this.connect();
-            }
-            String query = "SELECT * FROM TAXPAYER_HAS_RESIDEIN_GOVERNS3";
-            try (Statement stmt = connection.createStatement();
-                 ResultSet rs = stmt.executeQuery(query)) {
-                while (rs.next()) {
-                    String tpID = rs.getString("tpID");
-                    String income = rs.getString("income");
-                    String name = rs.getString("name");
-                    int taxFiledStatus = rs.getInt("taxFiledStatus");
-                    String tier = rs.getString("tier");
-                    double incomePercent = rs.getDouble("incomePercent");
-                    String country = rs.getString("country");
-                    taxPayerHasResideInGoverns3.add(tpID + ": " + income + ", " + name + ", "
-                            + taxFiledStatus + ", " + tier + ", " + incomePercent + ", " + country);
-                }
-            }
-        } catch (SQLException e) {
-            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
-        }
-        return taxPayerHasResideInGoverns3;
-    }
-
-
     public JSONObject getTaxPayersByStatus(int status, String country) throws SQLException {
         JSONObject resultJson = new JSONObject();
         if (this.connection == null) {
@@ -230,11 +201,13 @@ public class DatabaseConnectionHandler {
         }
         String squery = "SELECT tpID, Name, Income, TaxFiledStatus " +
                 "FROM TaxPayer_Has_ResideIn_Governs3 " +
-                "WHERE TaxFiledStatus = " + status + " " +
-                "AND country = '" + country + "'";
+                "WHERE TaxFiledStatus = ? " +
+                "AND country = ?";
+        PreparedStatement preparedStatement = this.connection.prepareStatement(squery);
+        preparedStatement.setInt(1, status);
+        preparedStatement.setString(2, country);
 
-        StringBuilder queryBuilder = new StringBuilder(squery);
-        return this.executeQuery(queryBuilder, resultJson);
+        return this.executeQuery(preparedStatement, resultJson);
     }
 
     public JSONObject insertTaxPayer(int tpID, double income, String name, int taxFiledStatus,
@@ -245,17 +218,18 @@ public class DatabaseConnectionHandler {
                 this.connect();
             }
             String query = "INSERT INTO TaxPayer_Has_ResideIn_Governs3 " +
-                    "(tpID, Income, Name, TaxFiledStatus, tier, IncomePercent, country) VALUES (" +
-                    tpID + ", " +
-                    income + ", '" +
-                    name + "', " +
-                    taxFiledStatus + ", '" +
-                    tier + "', " +
-                    incomePercent + ", '" +
-                    country + "')";
+                    "(tpID, Income, Name, TaxFiledStatus, tier, IncomePercent, country) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-            try (Statement stmt = connection.createStatement()) {
-                int rows = stmt.executeUpdate(query);
+            try (PreparedStatement stmt = connection.prepareStatement(query)) {
+                stmt.setInt(1, tpID);
+                stmt.setDouble(2, income);
+                stmt.setString(3, name);
+                stmt.setInt(4, taxFiledStatus);
+                stmt.setString(5, tier);
+                stmt.setDouble(6, incomePercent);
+                stmt.setString(7, country);
+
+                int rows = stmt.executeUpdate();
                 connection.commit();
                 result.put("success", rows > 0);
             }
@@ -273,11 +247,12 @@ public class DatabaseConnectionHandler {
             if (this.connection == null) {
                 this.connect();
             }
-            String query = "DELETE FROM TaxPayer_Has_ResideIn_Governs3 " +
-                    "WHERE tpID = " + tpID + " AND country = '" + country + "'";
+            String query = "DELETE FROM TaxPayer_Has_ResideIn_Governs3 WHERE tpID = ? AND country = ?";
             System.out.println("Executing query: " + query);
-            try (Statement stmt = connection.createStatement()) {
-                int rows = stmt.executeUpdate(query);
+            try (PreparedStatement stmt = this.connection.prepareStatement(query)) {
+                stmt.setInt(1, tpID);
+                stmt.setString(2, country);
+                int rows = stmt.executeUpdate();
                 connection.commit();
                 result.put("success", rows > 0);
             }
@@ -334,7 +309,6 @@ public class DatabaseConnectionHandler {
                 return null;
             }
 
-            List<JSONObject> projects = new ArrayList<>();
             JSONArray projectsArray = new JSONArray();
             String projQuery = """
                     SELECT pc.pID,
@@ -407,9 +381,12 @@ public class DatabaseConnectionHandler {
         List<String> results = new ArrayList<>();
         try {
             String columnList = String.join(", ", columns);
-            String query = String.format("SELECT %s FROM %s", columnList, tableName);
-            PreparedStatement stmt = connection.prepareStatement(query);
-            ResultSet rs = stmt.executeQuery();
+
+            String query = "SELECT ? FROM ?";
+            PreparedStatement preparedStatement = this.connection.prepareStatement(query);
+            preparedStatement.setString(1, columnList);
+            preparedStatement.setString(2, tableName);
+            ResultSet rs = preparedStatement.executeQuery();
             while (rs.next()) {
                 StringBuilder row = new StringBuilder();
                 for (String col : columns) {
@@ -550,18 +527,26 @@ public class DatabaseConnectionHandler {
             this.connect();
         }
         JSONObject data = new JSONObject();
-        String sQuery = "SELECT * FROM " + tableName;
+        String sQuery = "SELECT * FROM ?";
         List<String> validTables = List.of(
                 "government", "incometax_gets_pay",
                 "project_commences", "projectreport_manages_has",
                 "taxpayer_has_residein_governs3"
         );
+
+        PreparedStatement ps = null;
         if (country != null && validTables.contains(country)) {
-            sQuery += " WHERE country = '" + country + "'";
+            sQuery += " WHERE country = ?";
+            ps = this.connection.prepareStatement(sQuery);
+            ps.setString(1, tableName);
+            ps.setString(2, country);
+        } else {
+            ps = this.connection.prepareStatement(sQuery);
+            ps.setString(1, tableName);
         }
-        StringBuilder query = new StringBuilder(sQuery);
+
         this.close();
-        return executeQuery(query, data);
+        return executeQuery(ps, data);
     }
 
     public JSONObject executeSelectQuery(List<JSONObject> filters) throws SQLException {
@@ -573,26 +558,27 @@ public class DatabaseConnectionHandler {
         StringBuilder query = new StringBuilder("SELECT * FROM PROJECTREPORT_MANAGES_HAS WHERE");
 
         for (JSONObject filter : filters) {
-            String column = filter.getString("column");
-            String operator = filter.getString("condition");
-            String value = filter.getString("value");
 
 
-            query.append(" ").append(operator).append(" ").append(column).append(" ").append(value);
+            query.append(" ").append("?").append(" ").append("?").append(" ").append("?");
+        }
+
+        PreparedStatement ps = this.connection.prepareStatement(query.toString());
+        for (int i = 1; i <= filters.size(); i++) {
+            JSONObject filter = filters.get(i - 1);
+            ps.setString(i, filter.getString("column"));
+            ps.setString(i + 1, filter.getString("condition"));
+            ps.setString(i + 2, filter.getString("value"));
         }
 
         System.out.println("Final Query: " + query);
-        this.close();
-
-        return executeQuery(query, data);
+        return this.executeQuery(ps, data);
     }
-
-    private JSONObject executeQuery(StringBuilder query, JSONObject data) throws SQLException {
-        if (this.connection == null) {
+    private JSONObject executeQuery(PreparedStatement preparedStatement, JSONObject data) throws SQLException {
+      if (this.connection == null) {
             this.connect();
         }
-        Statement statement = this.connection.createStatement();
-        ResultSet prs = statement.executeQuery(query.toString());
+        ResultSet prs = preparedStatement.executeQuery();
         JSONArray rows = new JSONArray();
 
         ResultSetMetaData metaData = prs.getMetaData();
@@ -600,7 +586,7 @@ public class DatabaseConnectionHandler {
         for (int i = 1; i <= metaData.getColumnCount(); i++) {
             columns.add(metaData.getColumnName(i));
         }
-        data.put("columnNames", columns);;
+        data.put("columnNames", columns);
         while (prs.next()) {
             JSONObject row = new JSONObject();
             for (String column : columns) {
@@ -613,42 +599,35 @@ public class DatabaseConnectionHandler {
         return data;
     }
 
-    public JSONObject getManagersWhoCompletedAllProjects(String country) {
+    public JSONObject getManagersWhoCompletedAllProjects(String country) throws SQLException {
         JSONObject result = new JSONObject();
-        String query = String.format(
-            "SELECT DISTINCT pc.pID, pc.ManagerName " +
-            "FROM Project_Commences pc " +
-            "WHERE pc.country = '%s' " +
-            "  AND NOT EXISTS ( " +
-            "    SELECT p1.pID " +
-            "    FROM Project_Commences p1 " +
-            "    WHERE p1.country = '%s' AND p1.ManagerName = pc.ManagerName " +
-            "    MINUS " +
-            "    SELECT pr.pID " +
-            "    FROM ProjectReport_Manages_Has pr, Project_Commences p2 " +
-            "    WHERE pr.CompletionStatus = 'Completed' " +
-            "      AND pr.country = '%s' " +
-            "      AND pr.PID = p2.PID " +
-            ")",
-            country, country, country
-        );
-
-
-        try{
-            if (this.connection == null) {
-                this.connect();
-            }
-
-            StringBuilder query2 = new StringBuilder(query);
-            return executeQuery(query2, result);
-        } catch (SQLException e) {
-            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
-
-        } finally {
-            this.close();
+        String query = "SELECT DISTINCT pc.pID, pc.ManagerName " +
+                "FROM Project_Commences pc " +
+                "WHERE pc.country = ? " +
+                "  AND NOT EXISTS ( " +
+                "    SELECT p1.pID " +
+                "    FROM Project_Commences p1 " +
+                "    WHERE p1.country = ? AND p1.ManagerName = pc.ManagerName " +
+                "    MINUS " +
+                "    SELECT pr.pID " +
+                "    FROM ProjectReport_Manages_Has pr, Project_Commences p2 " +
+                "    WHERE pr.CompletionStatus = 'Completed' " +
+                "      AND pr.country = ? " +
+                "      AND pr.PID = p2.PID " +
+                ")";
+        if (this.connection == null) {
+            this.connect();
         }
-        return result;
+
+        PreparedStatement ps = this.connection.prepareStatement(query);
+        ps.setString(1, country);
+        ps.setString(2, country);
+        ps.setString(3, country);
+
+        this.close();
+        return this.executeQuery(ps, result);
     }
+
 
     public boolean verifyLogin(String country, String password) {
         if (this.connection == null) {
@@ -693,12 +672,21 @@ public class DatabaseConnectionHandler {
         }
 
         JSONObject result = new JSONObject();
-        String tableName = "TAXPAYER_HAS_RESIDEIN_GOVERNS3";
-        String query = "UPDATE " + tableName + " SET " + columnName + " = ? WHERE COUNTRY = ? AND tpID = ?";
+        String query = "UPDATE TAXPAYER_HAS_RESIDEIN_GOVERNS3  SET ? = ? WHERE COUNTRY = ? AND tpID = ?";
         PreparedStatement ps = this.connection.prepareStatement(query);
-        ps.setString(1, newValue);
-        ps.setString(2, country);
-        ps.setInt(3, Integer.parseInt(tpID));
+        ps.setString(1, columnName);
+        String columnType = this.getTypeOfColumnName("TAXPAYER_HAS_RESIDEIN_GOVERNS3", columnName);
+        if (columnType != null) {
+            if (columnType.equalsIgnoreCase("string")) {
+                ps.setString(2, newValue);
+            } else if (columnType.equalsIgnoreCase("integer")) {
+                ps.setInt(2, Integer.parseInt(newValue));
+            } else {
+                ps.setDouble(2, Double.parseDouble(newValue));
+            }
+        }
+        ps.setString(3, country);
+        ps.setInt(4, Integer.parseInt(tpID));
 
         int rowsAffected = ps.executeUpdate();
         this.connection.commit();
@@ -718,15 +706,17 @@ public class DatabaseConnectionHandler {
             this.connect();
         }
 
-       String query =  null;
+       String query =  "SELECT * FROM ? WHERE ? = ?";
 
-        if (columnName == "COUNTRY") {
-            query = "SELECT * FROM " + tableName + " WHERE " + columnName + " = '" + newValue + "'";
-        } else if (columnName == "TIER") {
-            query = "SELECT * FROM " + tableName + " WHERE " + columnName + " = " + newValue;
-        }
 
         try (PreparedStatement ps = this.connection.prepareStatement(query)) {
+            ps.setString(1, tableName);
+            ps.setString(2, columnName);
+            if (columnName == "COUNTRY") {
+                ps.setString(3, newValue);
+            } else if (columnName == "TIER") {
+                ps.setInt(3, Integer.parseInt(newValue));
+            }
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 return rs.getInt(1) > 0;
@@ -737,6 +727,40 @@ public class DatabaseConnectionHandler {
             return false;
         } finally {
             this.close();
+        }
+    }
+
+    private String getTypeOfColumnName(String tableName, String columnName) {
+        if (this.connection == null) {
+            this.connect();
+        }
+
+        try {
+            DatabaseMetaData dbMetaData = this.connection.getMetaData();
+            try (ResultSet columnRS = dbMetaData.getColumns(null, connection.getSchema(),
+                    tableName.toUpperCase(), null)) {
+                while (columnRS.next()) {
+                    if (tableName.equalsIgnoreCase(columnRS.getString("TABLE_NAME"))) {
+                        if (columnName.equalsIgnoreCase(columnRS.getString("COLUMN_NAME"))) {
+                            switch (columnRS.getString("TYPE_NAME")) {
+                                case "NUMBER":
+                                case "INTEGER":
+                                        return "INTEGER";
+                                case "DECIMAL":
+                                case "FLOAT":
+                                case "DOUBLE":
+                                    return "DECIMAL";
+                                default:
+                                    return "STRING";
+                            }
+                        }
+                    }
+                }
+                return null;
+            }
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+            return null;
         }
     }
 

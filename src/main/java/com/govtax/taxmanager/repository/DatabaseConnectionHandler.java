@@ -653,7 +653,6 @@ public class DatabaseConnectionHandler {
         ps.setString(2, country);
         ps.setString(3, country);
 
-        this.close();
         return this.executeQuery(ps, result);
     }
 

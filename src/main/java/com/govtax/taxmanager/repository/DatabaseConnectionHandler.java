@@ -222,14 +222,16 @@ public class DatabaseConnectionHandler {
     }
 
 
-    public JSONObject getTaxPayersByStatus(int status, String) throws SQLException {
+    public JSONObject getTaxPayersByStatus(int status, String country) throws SQLException {
         JSONObject resultJson = new JSONObject();
         if (this.connection == null) {
             this.connect();
         }
         String squery = "SELECT tpID, Name, Income, TaxFiledStatus " +
                 "FROM TaxPayer_Has_ResideIn_Governs3 " +
-                "WHERE TaxFiledStatus = " + status;
+                "WHERE TaxFiledStatus = " + status + " " +
+                "AND country = '" + country + "'";
+
         StringBuilder queryBuilder = new StringBuilder(squery);
         return this.executeQuery(queryBuilder, resultJson);
     }
@@ -264,13 +266,14 @@ public class DatabaseConnectionHandler {
         return result;
     }
 
-    public JSONObject deleteTaxPayer(int tpID) {
+    public JSONObject deleteTaxPayer(int tpID, String country) {
         JSONObject result = new JSONObject();
         try {
             if (this.connection == null) {
                 this.connect();
             }
-            String query = "DELETE FROM TaxPayer_Has_ResideIn_Governs3 WHERE tpID = " + tpID;
+            String query = "DELETE FROM TaxPayer_Has_ResideIn_Governs3 " +
+                    "WHERE tpID = " + tpID + " AND country = '" + country + "'";
             System.out.println("Executing query: " + query);
             try (Statement stmt = connection.createStatement()) {
                 int rows = stmt.executeUpdate(query);
@@ -285,20 +288,19 @@ public class DatabaseConnectionHandler {
         return result;
     }
 
-    public JSONObject totalAssetCost(int cost) {
+    public JSONObject totalAssetCost(int cost, String country) {
         JSONObject result = new JSONObject();
         try {
             if (this.connection == null) {
                 this.connect();
             }
-
             String query = "SELECT tpID, SUM(Cost) AS totalAssetCost " +
                     "FROM Assets_Have " +
+                    "WHERE country = '" + country + "' " +
                     "GROUP BY tpID " +
                     "HAVING SUM(Cost) > " + cost;
             Statement stmt = this.connection.createStatement();
             ResultSet rs = stmt.executeQuery(query);
-
             while (rs.next()) {
                 int tpID = rs.getInt("tpID");
                 double totalCost = rs.getDouble("totalAssetCost");

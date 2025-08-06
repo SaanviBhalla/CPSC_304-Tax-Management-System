@@ -103,7 +103,7 @@ public class HelloController {
         return data;
     }
 
-    @PostMapping("/insertTaxPayer")
+    @PostMapping("/insertTaxPayer/{country}")
     public String insertTaxPayer(
             @RequestParam int tpID,
             @RequestParam double income,
@@ -111,7 +111,7 @@ public class HelloController {
             @RequestParam int taxFiledStatus,
             @RequestParam String tier,
             @RequestParam double incomePercent,
-            @RequestParam String country) {
+            @PathVariable String country) {
 
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
         dbHandler.connect();
@@ -119,15 +119,15 @@ public class HelloController {
         return dbHandler.insertTaxPayer(tpID, income, name, taxFiledStatus, tier, incomePercent, country).toString();
     }
 
-    @DeleteMapping("/deleteTaxPayer")
-    public String deleteTaxPayer(@RequestParam int tpID) {
+    @DeleteMapping("/deleteTaxPayer/{country}")
+    public String deleteTaxPayer(@RequestParam int tpID, @PathVariable String country) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
-        return dbHandler.deleteTaxPayer(tpID).toString();
+        return dbHandler.deleteTaxPayer(tpID, country).toString();
     }
 
-    @GetMapping("/totalAssetCost")
-    public String totalAssetCost(@RequestParam int cost) {
+    @GetMapping("/totalAssetCost/{country}")
+    public String totalAssetCost(@RequestParam int cost, @PathVariable String country) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
-        return dbHandler.totalAssetCost(cost).toString();
+        return dbHandler.totalAssetCost(cost, country).toString();
     }
 }

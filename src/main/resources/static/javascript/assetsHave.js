@@ -1,5 +1,5 @@
 function fetchTotalAssetCost() {
-    const costInput = document.getElementById('cost').value;
+    const costInput = document.getElementById('cost').value.trim();
     const resultDiv = document.getElementById('result');
     const country = localStorage.getItem("loggedInCountry");
 

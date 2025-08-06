@@ -669,12 +669,19 @@ public class DatabaseConnectionHandler {
             this.connect();
         }
 
-        if (columnName == "COUNTRY") {
+        List<String> validList = List.of("INCOME","NAME",
+                "TAXFILEDSTATUS", "TIER", "INCOMEPERCENT", "COUNTRY");
+
+        if (!validList.contains(columnName)) {
+            throw new SQLException("Invalid column name: " + columnName);
+        }
+
+        if (columnName.equalsIgnoreCase("COUNTRY")) {
             if (!this.checkIfTableHasValue("GOVERNMENT", columnName, newValue)){
                 System.out.println(columnName + " does not exist");
                 throw new FkNotPresentAsPkException();
             }
-        } else if (columnName == "TIER") {
+        } else if (columnName.equalsIgnoreCase("TIER")) {
             if (!this.checkIfTableHasValue("TIER", columnName, newValue)){
                 System.out.println(columnName + " does not exist");
                 throw new FkNotPresentAsPkException();
@@ -682,7 +689,7 @@ public class DatabaseConnectionHandler {
         }
 
         JSONObject result = new JSONObject();
-        String query = "UPDATE TAXPAYER_HAS_RESIDEIN_GOVERNS3  SET ? = ? WHERE COUNTRY = ? AND tpID = ?";
+        String query = "UPDATE TAXPAYER_HAS_RESIDEIN_GOVERNS3  SET " + columnName + " = ? WHERE COUNTRY = ? AND tpID = ?";
         PreparedStatement ps = this.connection.prepareStatement(query);
         ps.setString(1, columnName);
         String columnType = this.getTypeOfColumnName("TAXPAYER_HAS_RESIDEIN_GOVERNS3", columnName);
@@ -711,9 +718,13 @@ public class DatabaseConnectionHandler {
         return result;
     }
 
-    public boolean checkIfTableHasValue(String tableName, String columnName, String newValue) {
+    private boolean checkIfTableHasValue(String tableName, String columnName, String newValue) {
         if (this.connection == null) {
             this.connect();
+        }
+
+        if (!this.checkIfTableExists(tableName) || !this.checkIfColumnsExistInTable(tableName, new String[]{columnName})) {
+            return false;
         }
 
        String query =  "SELECT * FROM ? WHERE ? = ?";

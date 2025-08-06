@@ -1,6 +1,7 @@
 import {displayTable} from "./selectionQuery.js";
 import {fetchTableData} from "./taxPayer.js";
 
+
 async function fetchBudgetData(country) {
     if (!country) {
         console.error('Country parameter is required');
@@ -101,6 +102,13 @@ async function loadManagerNames() {
 }
 
 window.onload = async () => {
+
+    const country = localStorage.getItem("loggedInCountry");
+    if (!country) {
+        alert("Please log in again.");
+        return;
+    }
+
     const budgetData = await fetchBudgetData(country);
 
     if (budgetData) {
@@ -111,5 +119,5 @@ window.onload = async () => {
     }
 };
 
-const country = "Canada" // Hardcoded to be changed TODO
+// const country = "Canada" // Hardcoded to be changed TODO
 window.loadManagerNames = loadManagerNames;

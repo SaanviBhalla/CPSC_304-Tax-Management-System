@@ -285,6 +285,33 @@ public class DatabaseConnectionHandler {
         return result;
     }
 
+//    public JSONObject totalAssetCost(int cost) {
+//        JSONObject result = new JSONObject();
+//        try {
+//            if (this.connection == null) {
+//                this.connect();
+//            }
+//
+//            String query = "SELECT tpID, SUM(Cost) AS totalAssetCost " +
+//                    "FROM Assets_Have " +
+//                    "GROUP BY tpID " +
+//                    "HAVING SUM(Cost) > " + cost;
+//            Statement stmt = this.connection.createStatement();
+//            ResultSet rs = stmt.executeQuery(query);
+//
+//            while (rs.next()) {
+//                int tpID = rs.getInt("tpID");
+//                double totalCost = rs.getDouble("totalAssetCost");
+//                result.put(String.valueOf(tpID), totalCost);
+//            }
+//        } catch (SQLException e) {
+//            result.put("success", false);
+//            result.put("error", e.getMessage());
+//        }
+//        this.close();
+//        return result;
+//    }
+
     public JSONObject totalAssetCost(int cost) {
         JSONObject result = new JSONObject();
         try {
@@ -296,6 +323,7 @@ public class DatabaseConnectionHandler {
                     "FROM Assets_Have " +
                     "GROUP BY tpID " +
                     "HAVING SUM(Cost) > " + cost;
+
             Statement stmt = this.connection.createStatement();
             ResultSet rs = stmt.executeQuery(query);
 
@@ -304,11 +332,12 @@ public class DatabaseConnectionHandler {
                 double totalCost = rs.getDouble("totalAssetCost");
                 result.put(String.valueOf(tpID), totalCost);
             }
+
+            rs.close();
+            stmt.close();
         } catch (SQLException e) {
-            result.put("success", false);
-            result.put("error", e.getMessage());
+            e.printStackTrace();
         }
-        this.close();
         return result;
     }
 
@@ -647,5 +676,31 @@ public class DatabaseConnectionHandler {
         }
         return result;
     }
+
+    public boolean verifyLogin(String country, String password) {
+        if (this.connection == null) {
+            this.connect();
+        }
+
+        String query = "SELECT password FROM Government WHERE country = ?";
+
+        try  {
+            PreparedStatement ps = this.connection.prepareStatement(query);
+            ps.setString(1, country.trim());
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                String storedPassword = rs.getString("password").trim();
+                return storedPassword.equals(password.trim());
+            } else {
+                return false;
+            }
+        } catch (SQLException e) {
+            System.out.println("[EXCEPTION] SQL error: " + e.getMessage());
+            return false;
+        } finally {
+            this.close();
+        }
+    }
+
 }
 

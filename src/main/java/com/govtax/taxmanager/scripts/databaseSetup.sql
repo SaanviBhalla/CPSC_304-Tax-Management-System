@@ -1,4 +1,3 @@
--- TODO Remove on delete cascade from the tables where enumeration is stored.
 CREATE TABLE TaxBracket (
             bracketTier VARCHAR(30) PRIMARY KEY,
             MaxAmount INTEGER
@@ -37,7 +36,7 @@ INSERT INTO RegionType (tier, Multiplier) VALUES ('3', 1);
 CREATE TABLE TaxPayer_Has_ResideIn_Governs1 (
             Income FLOAT PRIMARY KEY,
             bracketTier VARCHAR(30) NOT NULL,
-            FOREIGN KEY (bracketTier) REFERENCES TaxBracket(bracketTier) ON DELETE CASCADE
+            FOREIGN KEY (bracketTier) REFERENCES TaxBracket(bracketTier)
 );
 
 INSERT INTO TaxPayer_Has_ResideIn_Governs1 (Income, bracketTier) VALUES (15000.00, 'TaxExempted');
@@ -65,7 +64,7 @@ CREATE TABLE TaxPayer_Has_ResideIn_Governs3 (
             IncomePercent FLOAT,
             country VARCHAR(30) NOT NULL,
             FOREIGN KEY (country) REFERENCES Government(country) ON DELETE CASCADE,
-            FOREIGN KEY (tier) REFERENCES RegionType(tier) ON DELETE CASCADE
+            FOREIGN KEY (tier) REFERENCES RegionType(tier)
 );
 
 INSERT INTO TaxPayer_Has_ResideIn_Governs3 (tpID, Income, Name, TaxFiledStatus, tier, IncomePercent, country)

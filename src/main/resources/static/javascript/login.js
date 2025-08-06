@@ -17,8 +17,8 @@ async function login() {
 
     try {
         const response = await fetch(`http://localhost:8080/api/login?country=${encodeURIComponent(country)}&password=${encodeURIComponent(password)}`);
-
-        if (response) {
+        const success = await response.json();
+        if (success === true) {
             localStorage.setItem("loggedInCountry", country);
             window.location.href = "/index.html"; // Redirect to the main page
         } else {

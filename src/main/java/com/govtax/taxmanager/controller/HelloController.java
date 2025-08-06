@@ -99,7 +99,6 @@ public class HelloController {
             return columns;
         } catch (Exception e) {
             databaseConnectionHandler.close();
-//            return "Error retrieving column names: " + e.getMessage();
         }
         return columns;
     }
@@ -117,22 +116,6 @@ public class HelloController {
         }
         return data;
     }
-
-
-//    @GetMapping("/taxBracket")
-//    public String taxBracket() {
-//        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
-//        databaseConnectionHandler.connect();
-//        StringBuilder string = new StringBuilder();
-//        List<String> bracket = databaseConnectionHandler.taxBracket();
-//        for (String tableName : bracket) {
-//            string.append(tableName).append("\n");
-//        }
-//        return string.toString();
-//    }
-
-
-
 
     @PostMapping("/insertTaxPayer")
     public String insertTaxPayer(

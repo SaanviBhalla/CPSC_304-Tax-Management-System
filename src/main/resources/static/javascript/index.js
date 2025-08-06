@@ -92,6 +92,10 @@ function commenceProject() {
     alert('Commence New Project functionality triggered.');
 }
 
+function viewManagers() {
+    alert('View Managers functionality triggered.');
+}
+
 window.onload = async () => {
     const budgetData = await fetchBudgetData(country);
 
@@ -103,4 +107,4 @@ window.onload = async () => {
     }
 };
 
-const country = "Canada" // Hardcoded to be changed
+const country = "Canada" // Hardcoded to be changed TODO

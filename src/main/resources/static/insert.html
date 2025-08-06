@@ -70,20 +70,33 @@
 </div>
 
 <script>
+    // Run this when the page loads to check login
+    window.onload = function() {
+        const country = localStorage.getItem('loggedInCountry');
+        if (!country) {
+            alert("Please log in again.");
+        }
+    };
+
     document.getElementById('insertForm').addEventListener('submit', function(e) {
         e.preventDefault();
 
         const formData = new FormData(this);
         const params = new URLSearchParams(formData).toString();
 
-        fetch(`http://localhost:8080/insertTaxPayer/${country}` + params, { method: 'POST' })
-            .then(response => response.json()) // parse as JSON
+        // 1️⃣ Get the country from form (or localStorage if you prefer)
+        const country = formData.get("country");
+        // Or: const country = localStorage.getItem("loggedInCountry");
+
+        // 2️⃣ Correct fetch URL with "?"
+        fetch(`http://localhost:8080/insertTaxPayer/${country}?${params}`, { method: 'POST' })
+            .then(response => response.json())
             .then(data => {
                 const resultDiv = document.getElementById('insertResult');
                 if (data.success) {
                     resultDiv.innerText = "Insert successful!";
                     resultDiv.style.color = "green";
-                    document.getElementById('insertForm').reset(); // clear form
+                    this.reset(); // clear form
                 } else {
                     resultDiv.innerText = data.error || "Insert failed!";
                     resultDiv.style.color = "red";
@@ -95,14 +108,9 @@
                 resultDiv.innerText = "Error inserting data.";
                 resultDiv.style.color = "red";
             });
-
-        const country = localStorage.getItem('loggedInCountry');
-        if (!country) {
-            alert("Please log in again.");
-            return;
-    }
     });
 </script>
+
 
 </body>
 </html>

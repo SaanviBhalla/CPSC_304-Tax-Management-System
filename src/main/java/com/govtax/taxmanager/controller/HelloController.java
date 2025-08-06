@@ -126,7 +126,7 @@ public class HelloController {
     }
 
     @GetMapping("/totalAssetCost/{country}")
-    public String totalAssetCost(@RequestParam int cost, @PathVariable String country) {
+    public String totalAssetCost(@PathVariable String country, @RequestParam int cost) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
         return dbHandler.totalAssetCost(cost, country).toString();
     }

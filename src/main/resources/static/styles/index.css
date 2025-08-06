@@ -16,6 +16,12 @@ body {
     transition: background-color 0.3s ease;
 }
 
+.budget-logout {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
 .navigate-link:hover {
     background-color: #0056b3;
 }

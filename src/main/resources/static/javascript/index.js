@@ -156,4 +156,12 @@ window.onload = async () => {
     }
 };
 
+function logout() {
+    console.log("Logout called, removing localStorage item");
+    localStorage.removeItem("loggedInCountry");
+    console.log("Item removed, current value:", localStorage.getItem("loggedInCountry"));
+}
+
+
 window.loadManagerNames = loadManagerNames;
+window.logout = logout;

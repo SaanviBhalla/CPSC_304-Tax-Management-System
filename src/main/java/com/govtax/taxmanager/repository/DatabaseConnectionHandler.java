@@ -95,11 +95,13 @@ public class DatabaseConnectionHandler {
         return true;
     }
 
+    // Effects: Creates the tables by reading the sqlFile and executing SQL commands in the file.
     private void createTables() {
         System.out.println("create tables called");
         this.executeStatements(sqlFilePath);
     }
 
+    // Effects: Drops the tables by reading the dropSqlFile and executing SQL commands in the file.
     public void dropTables() {
         if (this.connection == null) {
            this.connect();
@@ -194,6 +196,7 @@ public class DatabaseConnectionHandler {
         return tableNames;
     }
 
+    // Effects: returns taxpayers by their tax filed status.
     public JSONObject getTaxPayersByStatus(int status, String country) throws SQLException {
         JSONObject resultJson = new JSONObject();
         if (this.connection == null) {
@@ -210,6 +213,7 @@ public class DatabaseConnectionHandler {
         return this.executeQuery(preparedStatement, resultJson);
     }
 
+    // Effects: Inserts a taxpayer into the TaxPayer_Has_ResideIn_Governs3 table. Fulfills the INSERT query requirement.
     public JSONObject insertTaxPayer(int tpID, double income, String name, int taxFiledStatus,
                                      String tier, double incomePercent, String country) {
         JSONObject result = new JSONObject();
@@ -241,6 +245,7 @@ public class DatabaseConnectionHandler {
         return result;
     }
 
+    // Effects: Deletes a taxpayer from the TaxPayer_Has_ResideIn_Governs3 table. Fulfills the DELETE query requirement.
     public JSONObject deleteTaxPayer(int tpID, String country) {
         JSONObject result = new JSONObject();
         try {
@@ -264,6 +269,8 @@ public class DatabaseConnectionHandler {
         return result;
     }
 
+    // Effects: Returns the total asset cost for each taxpayer in a given country that exceeds a specified cost.
+    // Fulfills the Aggregation with Having query requirement.
     public JSONObject totalAssetCost(int cost, String country) {
         JSONObject result = new JSONObject();
         try {
@@ -295,6 +302,7 @@ public class DatabaseConnectionHandler {
         return result;
     }
 
+    // Effects: Returns a dashboard for a given country, including government budget, project details and links to other requirements.
     public JSONObject getDashboard(String country) {
         if (this.connection == null) {
             this.connect();
@@ -446,6 +454,7 @@ public class DatabaseConnectionHandler {
         return groupedResult;
     }
 
+    // Effects: Returns the average income per tier for a given country.
     public JSONObject getAverageIncomePerTier(String country) {
         JSONObject result = new JSONObject();
         String query = """
@@ -478,6 +487,7 @@ public class DatabaseConnectionHandler {
         return result;
     }
 
+    // Effects: Returns the average number of assets per taxpayer for each tier in a given country.
     public JSONObject getAverageAssetsPerTier(String country) {
         JSONObject result = new JSONObject();
         JSONObject result2 = new JSONObject();
@@ -531,6 +541,7 @@ public class DatabaseConnectionHandler {
         return result2;
     }
 
+    // Effects: Displays the contents of a table for a country.
     public JSONObject displayTable(String tableName, String country) throws SQLException {
         if (this.connection == null) {
             this.connect();
@@ -558,6 +569,7 @@ public class DatabaseConnectionHandler {
         return executeQuery(ps, data);
     }
 
+    // Effects: Executes a SELECT query with filters provided.
     public JSONObject executeSelectQuery(List<JSONObject> filters) throws SQLException {
         if (this.connection == null) {
             this.connect();
@@ -579,6 +591,9 @@ public class DatabaseConnectionHandler {
         PreparedStatement ps = this.connection.prepareStatement(query.toString());
         return executeQuery(ps, data);
     }
+
+
+    // Effects: Executes a query.
     private JSONObject executeQuery(PreparedStatement preparedStatement, JSONObject data) throws SQLException {
         if (this.connection == null) {
             this.connect();
@@ -609,6 +624,8 @@ public class DatabaseConnectionHandler {
         }
     }
 
+    // Effects: returns a list of managers who have completed all projects in a given country.
+    // Fulfills the Division query requirement.
     public JSONObject getManagersWhoCompletedAllProjects(String country) throws SQLException {
         JSONObject result = new JSONObject();
         String query = "SELECT DISTINCT pc.pID, pc.ManagerName " +
@@ -638,7 +655,7 @@ public class DatabaseConnectionHandler {
         return this.executeQuery(ps, result);
     }
 
-
+    // Effects: Verifies the login credentials for a government user of a country.
     public boolean verifyLogin(String country, String password) {
         if (this.connection == null) {
             this.connect();
@@ -664,7 +681,9 @@ public class DatabaseConnectionHandler {
         }
     }
 
-    public JSONObject update(String country, String tpID, String columnName, String newValue) throws SQLException, FkNotPresentAsPkException {
+    // Effects: Updates a column in the TaxPayer_Has_ResideIn_Governs3 table for a given country and taxpayer ID.
+    // Fulfills the UPDATE query requirement.
+    public JSONObject update(String country, String tpID, String columnName,String newValue) throws SQLException, FkNotPresentAsPkException {
         if (this.connection == null) {
             this.connect();
         }
@@ -710,6 +729,7 @@ public class DatabaseConnectionHandler {
         this.close();
         return result;
     }
+
 
     private boolean checkIfTableHasValue(String tableName, String columnName, String newValue) {
         if (this.connection == null) {

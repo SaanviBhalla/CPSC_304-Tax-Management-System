@@ -67,12 +67,12 @@ export function getColumns(data) {
 window.onload = async function() {
     data = await fetchTableData();
     if (data) {
-        populateDropdown();
+        populateDropdown(data);
         displayTable(data);
     }
 };
 
-function populateDropdown() {
+export function populateDropdown(data) {
     const columnNames = getColumns(data);
     const optionsDiv = document.querySelector('.options');
 

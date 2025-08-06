@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<div id="error-message"></div>
+<div id="tableContainer"></div>
+<div class="options">
+
+    <label for="tpid-input">Taxpayer ID:</label>
+    <input type="text" id="tpid-input" placeholder="Enter taxpayer ID">
+
+    <select id="filter-options" class="dropdown-content" onchange="handleFilterChange()">
+    </select>
+
+    <label for="value-input">New Value:</label>
+    <input type="text" id="value-input" placeholder="Enter new value">
+
+    <button id="update-button" onclick="handleUpdate()">Update</button>
+</div>
+<script src="javascript/update.js" type="module"></script>
+<link rel="stylesheet" href="styles/update.css">
+</body>
+</html>

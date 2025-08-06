@@ -84,11 +84,11 @@ public class ApiController {
         return results.toString();
     }
 
-    @GetMapping("/displayTable")
-    public String displayTable(String tableName) {
+    @GetMapping({"/displayTable", "/displayTable/{country}"})
+    public String displayTable(@RequestParam String tableName, @PathVariable(required = false) String country) {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
         try {
-            JSONObject results = databaseConnectionHandler.displayTable(tableName);
+            JSONObject results = databaseConnectionHandler.displayTable(tableName, country);
             System.out.println(results.toString());
             return results.toString();
         } catch (SQLException e) {

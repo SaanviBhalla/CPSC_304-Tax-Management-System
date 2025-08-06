@@ -542,12 +542,20 @@ public class DatabaseConnectionHandler {
         return result;
     }
 
-    public JSONObject displayTable(String tableName) throws SQLException {
+    public JSONObject displayTable(String tableName, String country) throws SQLException {
         if (this.connection == null) {
             this.connect();
         }
         JSONObject data = new JSONObject();
         String sQuery = "SELECT * FROM " + tableName;
+        List<String> validTables = List.of(
+                "government", "incometax_gets_pay",
+                "project_commences", "projectreport_manages_has",
+                "taxpayer_has_residein_governs3"
+        );
+        if (country != null && validTables.contains(country)) {
+            sQuery += " WHERE country = '" + country + "'";
+        }
         StringBuilder query = new StringBuilder(sQuery);
         this.close();
         return executeQuery(query, data);
@@ -630,13 +638,6 @@ public class DatabaseConnectionHandler {
 
             StringBuilder query2 = new StringBuilder(query);
             return executeQuery(query2, result);
-
-//            ResultSet rs = ps.executeQuery();
-//            while (rs.next()) {
-//                int pID = rs.getInt("pID");
-//                String managerName = rs.getString("ManagerName");
-//                result.put(String.valueOf(pID), managerName);
-//            }
 
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());

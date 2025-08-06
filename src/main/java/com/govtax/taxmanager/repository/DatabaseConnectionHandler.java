@@ -560,7 +560,6 @@ public class DatabaseConnectionHandler {
             sQuery += " WHERE country = '" + country + "'";
         }
         StringBuilder query = new StringBuilder(sQuery);
-        this.close();
         return executeQuery(query, data);
     }
 
@@ -582,8 +581,6 @@ public class DatabaseConnectionHandler {
         }
 
         System.out.println("Final Query: " + query);
-        this.close();
-
         return executeQuery(query, data);
     }
 
@@ -591,26 +588,31 @@ public class DatabaseConnectionHandler {
         if (this.connection == null) {
             this.connect();
         }
-        Statement statement = this.connection.createStatement();
-        ResultSet prs = statement.executeQuery(query.toString());
-        JSONArray rows = new JSONArray();
 
-        ResultSetMetaData metaData = prs.getMetaData();
-        List<String> columns = new ArrayList<>();
-        for (int i = 1; i <= metaData.getColumnCount(); i++) {
-            columns.add(metaData.getColumnName(i));
-        }
-        data.put("columnNames", columns);;
-        while (prs.next()) {
-            JSONObject row = new JSONObject();
-            for (String column : columns) {
-                row.put(column, prs.getObject(column));
+        try (Statement statement = this.connection.createStatement();
+             ResultSet prs = statement.executeQuery(query.toString())) {
+
+            JSONArray rows = new JSONArray();
+            ResultSetMetaData metaData = prs.getMetaData();
+            List<String> columns = new ArrayList<>();
+
+            for (int i = 1; i <= metaData.getColumnCount(); i++) {
+                columns.add(metaData.getColumnName(i));
             }
-            rows.put(row);
+            data.put("columnNames", columns);
+
+            while (prs.next()) {
+                JSONObject row = new JSONObject();
+                for (String column : columns) {
+                    row.put(column, prs.getObject(column));
+                }
+                rows.put(row);
+            }
+            data.put("rows", rows);
+            return data;
+        } finally {
+            this.close();
         }
-        data.put("rows", rows);
-        this.close();
-        return data;
     }
 
     public JSONObject getManagersWhoCompletedAllProjects(String country) {

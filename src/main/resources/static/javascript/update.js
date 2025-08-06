@@ -80,21 +80,38 @@ async function handleUpdate() {
         headers: {
             'Content-Type': 'application/json'
         },
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error('Failed to update the record');
-        }
-        return response.json();
-    })
-    .then(data => {
-        console.log('Update successful:', data);
-        notify('Update successful');
-    })
-    .catch(error => {
-        console.error('Error during update:', error);
-        showError('Failed to update the record');
-    });
+    }).then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP Error: ${response.status}`);
+            }
+            return response.text();
+        })
+        .then(text => {
+            if (text.trim() === "{status: SQL-ERROR}") {
+                throw new Error('Failed to update the record: SQL Error');
+            } else if (text.trim() === "{status: FkNotPresentAsPkException}") {
+                notify(`${newValue} does not exist for ${selectedColumn}`);
+                return;
+            }
+            return JSON.parse(text);
+        })
+        .then(data => {
+            if (data) {
+                if (!data.success) {
+                    console.log("No update");
+                    if (data.message === `No records found for country: ${country}`) {
+                        showError(`This user for ${country} does not exist`);
+                    }
+                    return;
+                }
+                console.log('Update successful:', data);
+                notify('Update successful');
+            }
+        })
+        .catch(error => {
+            console.error('Error during update:', error);
+            showError('Failed to update the record');
+        });
 
     const data =  await fetchTableData(taxPayerTableAPI);
     displayTable(data)

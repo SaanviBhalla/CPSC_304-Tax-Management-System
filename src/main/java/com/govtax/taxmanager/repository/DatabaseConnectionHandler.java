@@ -84,6 +84,7 @@ public class DatabaseConnectionHandler {
         try {
             if (checkIfTablesExist()) {
                 System.out.println("Tables already exist");
+                this.close();
                 return false;
             }
         } catch (SQLException e) {
@@ -167,8 +168,6 @@ public class DatabaseConnectionHandler {
         DatabaseMetaData metaData = this.connection.getMetaData();
         try (ResultSet tables = metaData.getTables(null, this.connection.getSchema(), null, new String[]{"TABLE"})) {
             return tables.next();
-        } finally {
-            this.close();
         }
     }
 
@@ -695,12 +694,12 @@ public class DatabaseConnectionHandler {
             throw new SQLException("Invalid column name: " + columnName);
         }
 
-        if ("COUNTRY".equals(columnName.toUpperCase())) {
+        if ("COUNTRY".equals(columnName.toUpperCase().trim())) {
             if (!this.checkIfTableHasValue("GOVERNMENT", "COUNTRY", newValue)) {
                 throw new FkNotPresentAsPkException();
             }
-        } else if ("TIER".equals(columnName.toUpperCase())) {
-            if (!this.checkIfTableHasValue("TIER", "TIER", newValue)) {
+        } else if ("TIER".equals(columnName.toUpperCase().trim())) {
+            if (!this.checkIfTableHasValue("REGIONTYPE", "TIER", newValue)) {
                 throw new FkNotPresentAsPkException();
             }
         }
@@ -739,30 +738,32 @@ public class DatabaseConnectionHandler {
         }
 
         if (!this.checkIfTableExists(tableName) || !this.checkIfColumnsExistInTable(tableName, new String[]{columnName})) {
+            System.out.println("Checkpoint 1");
             return false;
         }
-
-       String query =  "SELECT * FROM " + tableName + " WHERE ? = ?";
+        System.out.println("Checkpoint 2");
+        String query =  "SELECT * FROM " + tableName + " WHERE " + columnName + " = ?";
 
 
         try (PreparedStatement ps = this.connection.prepareStatement(query)) {
-            ps.setString(1, tableName);
-            ps.setString(2, columnName);
             if (columnName == "COUNTRY") {
-                ps.setString(3, newValue);
+                ps.setString(1, newValue);
             } else if (columnName == "TIER") {
-                ps.setInt(3, Integer.parseInt(newValue));
+                ps.setInt(1, Integer.parseInt(newValue));
             }
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
-                return rs.getInt(1) > 0;
+                System.out.println("Checkpoint 3");
+                return true;
             }
+            System.out.println("Checkpoint 4");
             return false;
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
             return false;
-        } finally {
-            this.close();
+        } catch (NumberFormatException e) {
+            System.out.println(EXCEPTION_TAG + " NumberFormat error: " + e.getMessage());
+            return false;
         }
     }
 
@@ -773,7 +774,7 @@ public class DatabaseConnectionHandler {
         }
 
         if (!this.checkIfColumnsExistInTable(tableName, new String[]{columnName})) {
-           return null;
+            return null;
         }
 
         try {
@@ -786,7 +787,7 @@ public class DatabaseConnectionHandler {
                             switch (columnRS.getString("TYPE_NAME")) {
                                 case "NUMBER":
                                 case "INTEGER":
-                                        return "INTEGER";
+                                    return "INTEGER";
                                 case "DECIMAL":
                                 case "FLOAT":
                                 case "DOUBLE":
@@ -807,11 +808,11 @@ public class DatabaseConnectionHandler {
 
     // Effects: Helper method to check if a table exists in the database.
     private boolean checkIfTableExists(String tableName) {
-        if (this.connection == null) {
-            this.connect();
-        }
 
         try {
+            if (this.connection == null) {
+                this.connect();
+            }
             DatabaseMetaData dbMeta = this.connection.getMetaData();
             ResultSet tables = dbMeta.getTables(null, this.connection.getSchema(), null, new String[]{"TABLE"});
             while (tables.next()) {
@@ -852,8 +853,6 @@ public class DatabaseConnectionHandler {
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
             return false;
-        } finally {
-            this.close();
         }
     }
 }

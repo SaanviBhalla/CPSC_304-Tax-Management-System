@@ -270,14 +270,18 @@ public class DatabaseConnectionHandler {
             if (this.connection == null) {
                 this.connect();
             }
+
             String query = "SELECT ah.tpID, SUM(ah.Cost) AS totalAssetCost " +
                     "FROM Assets_Have ah " +
                     "JOIN TaxPayer_Has_ResideIn_Governs3 tp ON ah.tpID = tp.tpID " +
-                    "WHERE tp.country = '" + country + "' " +
+                    "WHERE tp.country = ? " +
                     "GROUP BY ah.tpID " +
-                    "HAVING SUM(ah.Cost) > " + cost;
-            Statement stmt = this.connection.createStatement();
-            ResultSet rs = stmt.executeQuery(query);
+                    "HAVING SUM(ah.Cost) > ?";
+
+            PreparedStatement stmt = this.connection.prepareStatement(query);
+            stmt.setString(1, country);
+            stmt.setDouble(2, cost);
+            ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
                 int tpID = rs.getInt("tpID");
                 double totalCost = rs.getDouble("totalAssetCost");
@@ -382,12 +386,12 @@ public class DatabaseConnectionHandler {
         List<String> results = new ArrayList<>();
         try {
             String columnList = String.join(", ", columns);
-
-            String query = "SELECT ? FROM ?";
-            PreparedStatement preparedStatement = this.connection.prepareStatement(query);
-            preparedStatement.setString(1, columnList);
-            preparedStatement.setString(2, tableName);
-            ResultSet rs = preparedStatement.executeQuery();
+            if (!this.checkIfTableExists(tableName) || !this.checkIfColumnsExistInTable(tableName, columns)) {
+                return null;
+            }
+            String query = "SELECT " + columnList + " FROM " + tableName;
+            Statement statement = this.connection.createStatement();
+            ResultSet rs = statement.executeQuery(query);
             while (rs.next()) {
                 StringBuilder row = new StringBuilder();
                 for (String col : columns) {
@@ -528,22 +532,23 @@ public class DatabaseConnectionHandler {
             this.connect();
         }
         JSONObject data = new JSONObject();
-        String sQuery = "SELECT * FROM ?";
+        if (!this.checkIfTableExists(tableName)) {
+            return null;
+        }
+        String sQuery = "SELECT * FROM " + tableName;
         List<String> validTables = List.of(
-                "government", "incometax_gets_pay",
-                "project_commences", "projectreport_manages_has",
-                "taxpayer_has_residein_governs3"
+                "GOVERNMENT", "INCOMETAX_GETS_PAY",
+                "PROJECT_COMMENCES", "PROJECTREPORT_MANAGES_HAS",
+                "TAXPAYER_HAS_RESIDEIN_GOVERNS3"
         );
 
         PreparedStatement ps = null;
-        if (country != null && validTables.contains(country)) {
+        if (country != null && validTables.contains(tableName.trim().toUpperCase())) {
             sQuery += " WHERE country = ?";
             ps = this.connection.prepareStatement(sQuery);
-            ps.setString(1, tableName);
-            ps.setString(2, country);
+            ps.setString(1, country);
         } else {
             ps = this.connection.prepareStatement(sQuery);
-            ps.setString(1, tableName);
         }
       
         return executeQuery(ps, data);
@@ -575,22 +580,27 @@ public class DatabaseConnectionHandler {
         return this.executeQuery(ps, data);
     }
     private JSONObject executeQuery(PreparedStatement preparedStatement, JSONObject data) throws SQLException {
-      if (this.connection == null) {
+        if (this.connection == null) {
             this.connect();
         }
-        ResultSet prs = preparedStatement.executeQuery();
-        JSONArray rows = new JSONArray();
 
-        ResultSetMetaData metaData = prs.getMetaData();
-        List<String> columns = new ArrayList<>();
-        for (int i = 1; i <= metaData.getColumnCount(); i++) {
-            columns.add(metaData.getColumnName(i));
-        }
-        data.put("columnNames", columns);
-        while (prs.next()) {
-            JSONObject row = new JSONObject();
-            for (String column : columns) {
-                row.put(column, prs.getObject(column));
+        try {
+            ResultSet prs = preparedStatement.executeQuery();
+            JSONArray rows = new JSONArray();
+
+            ResultSetMetaData metaData = prs.getMetaData();
+            List<String> columns = new ArrayList<>();
+            for (int i = 1; i <= metaData.getColumnCount(); i++) {
+                columns.add(metaData.getColumnName(i));
+            }
+            data.put("columnNames", columns);
+
+            while (prs.next()) {
+                JSONObject row = new JSONObject();
+                for (String column : columns) {
+                    row.put(column, prs.getObject(column));
+                }
+                rows.put(row);
             }
             data.put("rows", rows);
             return data;
@@ -764,5 +774,54 @@ public class DatabaseConnectionHandler {
         }
     }
 
+    private boolean checkIfTableExists(String tableName) {
+        if (this.connection == null) {
+            this.connect();
+        }
+
+        try {
+            DatabaseMetaData dbMeta = this.connection.getMetaData();
+            ResultSet tables = dbMeta.getTables(null, this.connection.getSchema(), null, new String[]{"TABLE"});
+            while (tables.next()) {
+                if (tableName.equalsIgnoreCase(tables.getString("TABLE_NAME"))) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private boolean checkIfColumnsExistInTable(String tableName, String[] columnNames) {
+        if (this.connection == null) {
+            this.connect();
+        }
+
+        try {
+            DatabaseMetaData dbMeta = this.connection.getMetaData();
+            ResultSet columns = dbMeta.getColumns(null, this.connection.getSchema(),
+                                               tableName.toUpperCase(), null);
+
+            List<String> existingColumns = new ArrayList<>();
+
+            while (columns.next()) {
+                existingColumns.add(columns.getString("COLUMN_NAME").toUpperCase());
+            }
+
+            for (String columnName : columnNames) {
+                if (!existingColumns.contains(columnName.toUpperCase())) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (SQLException e) {
+            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+            return false;
+        } finally {
+            this.close();
+        }
+    }
 }
 

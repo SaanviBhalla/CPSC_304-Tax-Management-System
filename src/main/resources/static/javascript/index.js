@@ -1,3 +1,6 @@
+import {displayTable} from "./selectionQuery.js";
+import {fetchTableData} from "./taxPayer.js";
+
 async function fetchBudgetData(country) {
     if (!country) {
         console.error('Country parameter is required');
@@ -92,8 +95,9 @@ function commenceProject() {
     alert('Commence New Project functionality triggered.');
 }
 
-function viewManagers() {
-    alert('View Managers functionality triggered.');
+async function loadManagerNames() {
+    const data = await fetchTableData('http://localhost:8080/api/managers/Canada/allCompletedProjects');
+    displayTable(data);
 }
 
 window.onload = async () => {
@@ -108,3 +112,4 @@ window.onload = async () => {
 };
 
 const country = "Canada" // Hardcoded to be changed TODO
+window.loadManagerNames = loadManagerNames;

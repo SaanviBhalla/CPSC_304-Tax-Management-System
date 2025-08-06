@@ -6,6 +6,7 @@
 </head>
 <link rel="stylesheet" href="styles/index.css">
 <body>
+<div id = "error-message"></div>
 <div class="container">
     <div class="left-panel">
         <div class="budget">Budget: $<span id="budget">0</span></div>
@@ -24,9 +25,10 @@
         <h3 class="section-space">List of Commendable Managers</h3>
         Managers who have all completed projects
             <div class = "button-space">
-                <a value="http://localhost:8080/api/managers/{country}/allCompletedProjects" class="navigate-link">Load Manager Names</a>
+                <a class="navigate-link" onclick = loadManagerNames()>Load Manager Names</a>
             </div>
         </div>
+        <div id = "tableContainer"></div>
     </div>
 </div>
 

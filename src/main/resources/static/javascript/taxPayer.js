@@ -44,7 +44,7 @@ function displayTable2(data) {
     tableContainer.style.display = 'block'; // Show the table container
     console.log("Table displayed successfully");
 }
-function fetchTableData(api) {
+export function fetchTableData(api) {
     return fetch(api)
         .then(response => {
             if (!response.ok) {

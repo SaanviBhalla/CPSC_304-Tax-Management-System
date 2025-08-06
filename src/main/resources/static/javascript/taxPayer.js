@@ -1,76 +1,119 @@
-function fetchData(url) {
-    const resultDiv = document.getElementById('result');
-    resultDiv.innerHTML = "Loading...";
+import {displayTable, getColumns, showError} from "./selectionQuery.js";
 
-    fetch(url)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error("Network response was not ok");
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (!Array.isArray(data) || data.length === 0) {
-                resultDiv.innerHTML = "<p>No records found.</p>";
-                return;
-            }
-
-            resultDiv.innerHTML = data.map(record => {
-                const rows = Object.entries(record).map(
-                    ([key, value]) => `<strong>${key}:</strong> ${value}`
-                ).join('<br>');
-                return `<div class="record">${rows}</div>`;
-            }).join('');
-        })
-        .catch(err => {
-            console.error(err);
-            resultDiv.innerHTML = "<p>Error fetching data.</p>";
-        });
-}
-
-function renderGroupedData(groupedData, container) {
-    const groupKeys = Object.keys(groupedData);
-    if (groupKeys.length === 0) {
-        container.innerHTML = "<p>No records found.</p>";
+function displayTable2(data) {
+    if (data === null || data === undefined) {
+        console.log("Error, data is null and can't be displayed");
         return;
     }
 
-    container.innerHTML = groupKeys.map(group => {
-        const header = `<h4><u>Region ${group}</u></h4>`;
-        const records = groupedData[group].map(record => {
-            const rows = Object.entries(record)
-                .map(([key, value]) => `<strong>${key}:</strong> ${value}`)
-                .join('<br>');
-            return `<div class="record">${rows}</div>`;
-        }).join('');
-        return `<div class="group">${header}${records}</div>`;
-    }).join('');
+    const tableContainer = document.getElementById('tableContainer');
+    const existingTable = tableContainer.querySelector('table');
+    if (existingTable) {
+        tableContainer.removeChild(existingTable);
+    }
+
+    const table = document.createElement('table');
+    const headers = ["tpID", "Name", "tier"];
+    const headerRow = document.createElement('tr');
+
+    headers.forEach((str) => {
+        const th = document.createElement('th');
+        th.textContent = str;
+        headerRow.appendChild(th);
+    });
+
+    table.appendChild(headerRow);
+
+    Object.entries(data).forEach(([tier, row]) => {
+        row.forEach((rowObject) => {
+            const tr = document.createElement('tr');
+            headers.forEach((header) => {
+                const td = document.createElement('td');
+                if (header === "tier") {
+                    td.textContent = tier;
+                } else {
+                    td.textContent = rowObject[header] || 'N/A'; // Use the header to get the value
+                }
+                tr.appendChild(td);
+            });
+            table.appendChild(tr);
+        });
+    });
+
+    tableContainer.appendChild(table);
+    tableContainer.style.display = 'block'; // Show the table container
+    console.log("Table displayed successfully");
 }
-
-function fetchAndRenderGroupedData(url) {
-    const resultDiv = document.getElementById('result');
-    resultDiv.innerHTML = "Loading...";
-
-    fetch(url)
+function fetchTableData(api) {
+    return fetch(api)
         .then(response => {
             if (!response.ok) {
-                throw new Error("Network response was not ok");
+                throw new Error('Network response was not ok ' + response.statusText);
             }
             return response.json();
         })
         .then(data => {
-            const rows = data.taxPayers || []; // Access the array inside the JSON object
-            if (rows.length === 0) {
-                resultDiv.innerHTML = "<p>No records found.</p>";
-                return;
-            }
-            resultDiv.innerHTML = rows.map(row =>
-                `<p>${row.tpID} - ${row.Name} - ${row.Income}</p>`
-            ).join('');
-
+            console.log('Table Data:', data);
+            return data; // Return the data for further use
         })
-        .catch(err => {
-            console.error(err);
-            resultDiv.innerHTML = "<p>Error fetching data.</p>";
+        .catch(error => {
+            console.error('There was a problem with the fetch operation:', error);
+            return null; // Return null in case of an error
         });
 }
+
+function fetchTaxSelection(selectedVal) {
+    return fetch(selectedVal)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok ' + response.statusText);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Table Data:', data);
+            return data; // Return the data for further use
+        })
+        .catch(error => {
+            console.error('There was a problem with the fetch operation:', error);
+            return null; // Return null in case of an error
+        });
+}
+
+async function handleFilterChange() {
+    const newSelectedVal = document.getElementById("filter-options").value;
+    let filterSelected = localStorage.getItem("selected");
+    if (filterSelected) {
+        localStorage.setItem("selected", newSelectedVal);
+    }
+    let data;
+    switch (newSelectedVal) {
+        case "default":
+            data = await fetchTableData(tableApi);
+            displayTable(data);
+        case "http://localhost:8080/api/filter/taxFiled":
+            data = await fetchTaxSelection(newSelectedVal);
+            displayTable(data);
+            break;
+        case "http://localhost:8080/api/filter/taxNotFiled":
+            data = await fetchTaxSelection(newSelectedVal);
+            displayTable(data);
+            break;
+        case "http://localhost:8080/api/filter/Canada/regions":
+            data = await fetchTableData("http://localhost:8080/api/filter/Canada/regions")
+            displayTable2(data);
+            break;
+        default:
+            console.error("Unknown filter option selected:", newSelectedVal);
+            showError("Invalid selection. Please choose a valid option.");
+    }
+
+}
+
+window.onload = async ()=> {
+    const initData = await fetchTableData(tableApi);
+    displayTable(initData);
+}
+
+window.handleFilterChange = handleFilterChange;
+const tableApi = `/api/displayTable?tableName=TAXPAYER_HAS_RESIDEIN_GOVERNS3`

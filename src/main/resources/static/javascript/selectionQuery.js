@@ -16,7 +16,7 @@ function fetchTableData() {
         });
 }
 
-function displayTable(data) {
+export function displayTable(data) {
     if (data === null || data === undefined || !data.columnNames || !Array.isArray(data.columnNames)
             || !data.rows || !Array.isArray(data.rows)) {
             console.log("Error, data is null and can't be displayed");
@@ -55,7 +55,7 @@ function displayTable(data) {
         console.log("Table displayed successfully");
 }
 
-function getColumns(data) {
+export function getColumns(data) {
     if (!data || !data.columnNames || !Array.isArray(data.columnNames)) {
         console.error("Error: Data does not contain valid columns.");
         return null;
@@ -168,7 +168,7 @@ async function executeQuery() {
     displayTable(data);
 }
 
-function showError(message) {
+export function showError(message) {
     const errorMessageDiv = document.getElementById('error-message');
     errorMessageDiv.textContent = message;
     errorMessageDiv.style.display = 'block'; // Show the error message

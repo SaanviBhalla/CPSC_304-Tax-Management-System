@@ -222,32 +222,16 @@ public class DatabaseConnectionHandler {
     }
 
 
-    public JSONObject getTaxPayersByStatus(int status) {
+    public JSONObject getTaxPayersByStatus(int status) throws SQLException {
         JSONObject resultJson = new JSONObject();
-        JSONArray jsonArray = new JSONArray();
-        try {
-            if (this.connection == null) {
-                this.connect();
-            }
-            String query = "SELECT tpID, Name, Income, TaxFiledStatus " +
-                    "FROM TaxPayer_Has_ResideIn_Governs3 " +
-                    "WHERE TaxFiledStatus = " + status;
-            PreparedStatement ps = connection.prepareStatement(query);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                JSONObject row = new JSONObject();
-                row.put("tpID", rs.getInt("tpID"));
-                row.put("Name", rs.getString("Name"));
-                row.put("Income", rs.getFloat("Income"));
-                row.put("TaxFiledStatus", rs.getInt("TaxFiledStatus"));
-                jsonArray.put(row);
-            }
-            resultJson.put("taxPayers", jsonArray);
-        } catch (SQLException e) {
-            System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
+        if (this.connection == null) {
+            this.connect();
         }
-        this.close();
-        return resultJson;
+        String squery = "SELECT tpID, Name, Income, TaxFiledStatus " +
+                "FROM TaxPayer_Has_ResideIn_Governs3 " +
+                "WHERE TaxFiledStatus = " + status;
+        StringBuilder queryBuilder = new StringBuilder(squery);
+        return this.executeQuery(queryBuilder, resultJson);
     }
 
     public JSONObject insertTaxPayer(int tpID, double income, String name, int taxFiledStatus,

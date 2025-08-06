@@ -132,19 +132,7 @@ public class HelloController {
 //    }
 
 
-    @GetMapping("/filter/taxFiled")
-    public String getTaxFiled() {
-        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
-        dbHandler.connect();
-        return dbHandler.getTaxPayersByStatus(1).toString();
-    }
 
-    @GetMapping("/filter/taxNotFiled")
-    public String getTaxNotFiled() {
-        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
-        dbHandler.connect();
-        return dbHandler.getTaxPayersByStatus(0).toString();
-    }
 
     @PostMapping("/insertTaxPayer")
     public String insertTaxPayer(

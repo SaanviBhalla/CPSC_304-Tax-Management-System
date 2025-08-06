@@ -646,5 +646,31 @@ public class DatabaseConnectionHandler {
         }
         return result;
     }
+
+    public boolean verifyLogin(String country, String password) {
+        if (this.connection == null) {
+            this.connect();
+        }
+
+        String query = "SELECT password FROM Government WHERE country = ?";
+
+        try  {
+            PreparedStatement ps = this.connection.prepareStatement(query);
+            ps.setString(1, country.trim());
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                String storedPassword = rs.getString("password").trim();
+                return storedPassword.equals(password.trim());
+            } else {
+                return false;
+            }
+        } catch (SQLException e) {
+            System.out.println("[EXCEPTION] SQL error: " + e.getMessage());
+            return false;
+        } finally {
+            this.close();
+        }
+    }
+
 }
 

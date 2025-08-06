@@ -153,4 +153,16 @@ public class ApiController {
         }
         return results.toString();
     }
+
+    @GetMapping("/login/{country}/{password}")
+    public String login(@PathVariable String country, @PathVariable String password) {
+        DatabaseConnectionHandler db = new DatabaseConnectionHandler();
+        boolean success = db.verifyLogin(country, password);
+        if (success) {
+            return "{\"status\":\"SUCCESS\"}";
+        } else {
+            return "{\"status\":\"FAIL\"}";
+        }
+    }
+
 }

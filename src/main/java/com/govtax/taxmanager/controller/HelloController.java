@@ -66,20 +66,6 @@ public class HelloController {
     }
 
 
-//    @PostMapping("/government")
-//    public String fetchDetails() {
-//        DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
-//        databaseConnectionHandler.connect();
-//        try {
-//            databaseConnectionHandler.getDashboard(country);
-//            databaseConnectionHandler.close();
-//            return "Govt details fetched";
-//        } catch (Exception e) {
-//            databaseConnectionHandler.close();
-//            return "Error fetching details: " + e.getMessage();
-//        }
-//    }
-
     @PostMapping("/reset")
     public String resetDatabase() {
         DatabaseConnectionHandler databaseConnectionHandler = new DatabaseConnectionHandler();
@@ -136,7 +122,6 @@ public class HelloController {
     @DeleteMapping("/deleteTaxPayer")
     public String deleteTaxPayer(@RequestParam int tpID) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
-
         return dbHandler.deleteTaxPayer(tpID).toString();
     }
 

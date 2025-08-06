@@ -102,6 +102,7 @@
             <div class="dropdown-content">
                 <button onclick="fetchData('http://localhost:8080/filter/taxFiled')">Tax Filed</button>
                 <button onclick="fetchData('http://localhost:8080/filter/taxNotFiled')">Tax Not Filed</button>
+                <button onclick="window.location.href='assetHave.html'">Total Asset Cost</button>
             </div>
         </div>
     </div>
@@ -117,7 +118,7 @@
         fetch(url)
             .then(response => response.json())
             .then(data => {
-                const rows = data.taxPayers || []; // Access the array inside the JSON object
+                const rows = data.taxPayers || [];
                 if (rows.length === 0) {
                     resultDiv.innerHTML = "<p>No records found.</p>";
                     return;

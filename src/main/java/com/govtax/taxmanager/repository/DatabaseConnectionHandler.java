@@ -222,7 +222,7 @@ public class DatabaseConnectionHandler {
     }
 
 
-    public JSONObject getTaxPayersByStatus(int status) throws SQLException {
+    public JSONObject getTaxPayersByStatus(int status, String) throws SQLException {
         JSONObject resultJson = new JSONObject();
         if (this.connection == null) {
             this.connect();
@@ -285,33 +285,6 @@ public class DatabaseConnectionHandler {
         return result;
     }
 
-//    public JSONObject totalAssetCost(int cost) {
-//        JSONObject result = new JSONObject();
-//        try {
-//            if (this.connection == null) {
-//                this.connect();
-//            }
-//
-//            String query = "SELECT tpID, SUM(Cost) AS totalAssetCost " +
-//                    "FROM Assets_Have " +
-//                    "GROUP BY tpID " +
-//                    "HAVING SUM(Cost) > " + cost;
-//            Statement stmt = this.connection.createStatement();
-//            ResultSet rs = stmt.executeQuery(query);
-//
-//            while (rs.next()) {
-//                int tpID = rs.getInt("tpID");
-//                double totalCost = rs.getDouble("totalAssetCost");
-//                result.put(String.valueOf(tpID), totalCost);
-//            }
-//        } catch (SQLException e) {
-//            result.put("success", false);
-//            result.put("error", e.getMessage());
-//        }
-//        this.close();
-//        return result;
-//    }
-
     public JSONObject totalAssetCost(int cost) {
         JSONObject result = new JSONObject();
         try {
@@ -323,7 +296,6 @@ public class DatabaseConnectionHandler {
                     "FROM Assets_Have " +
                     "GROUP BY tpID " +
                     "HAVING SUM(Cost) > " + cost;
-
             Statement stmt = this.connection.createStatement();
             ResultSet rs = stmt.executeQuery(query);
 
@@ -332,12 +304,11 @@ public class DatabaseConnectionHandler {
                 double totalCost = rs.getDouble("totalAssetCost");
                 result.put(String.valueOf(tpID), totalCost);
             }
-
-            rs.close();
-            stmt.close();
         } catch (SQLException e) {
-            e.printStackTrace();
+            result.put("success", false);
+            result.put("error", e.getMessage());
         }
+        this.close();
         return result;
     }
 

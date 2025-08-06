@@ -97,7 +97,12 @@ function commenceProject() {
 }
 
 async function loadManagerNames() {
-    const data = await fetchTableData('http://localhost:8080/api/managers/Canada/allCompletedProjects');
+    const country = localStorage.getItem("loggedInCountry");
+    if (!country) {
+        alert("Please log in again.");
+        return;
+    }
+    const data = await fetchTableData(`http://localhost:8080/api/managers/${country}/allCompletedProjects`);
     displayTable(data);
 }
 
@@ -109,7 +114,7 @@ window.onload = async () => {
         return;
     }
 
-    const budgetData = await fetchBudgetData(country);
+    const budgetData = await fetchBudgetData(localStorage.getItem("loggedInCountry"));
 
     if (budgetData) {
         renderBudgetChart(budgetData);
@@ -119,5 +124,4 @@ window.onload = async () => {
     }
 };
 
-// const country = "Canada" // Hardcoded to be changed TODO
 window.loadManagerNames = loadManagerNames;

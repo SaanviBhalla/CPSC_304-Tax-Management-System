@@ -1,4 +1,4 @@
-import {displayTable, getColumns, showError} from "./selectionQuery.js";
+import {displayTable, getColumns} from "./selectionQuery.js";
 const taxPayerTableAPI = `/api/displayTable/Canada?tableName=TAXPAYER_HAS_RESIDEIN_GOVERNS3`;
 
 window.onload = async () => {
@@ -107,18 +107,38 @@ async function handleUpdate() {
                 console.log('Update successful:', data);
                 notify('Update successful');
             }
+        }).then(() => {
+            fetchTableData(taxPayerTableAPI).then((data) => displayTable(data));
         })
         .catch(error => {
             console.error('Error during update:', error);
             showError('Failed to update the record');
         });
 
-    const data =  await fetchTableData(taxPayerTableAPI);
-    displayTable(data)
 
     console.log('Column:', selectedColumn);
     console.log('Taxpayer ID:', tpId);
     console.log('New Value:', newValue);
+}
+
+function showError(message) {
+    const errorMessageDiv = document.getElementById('error-message');
+    errorMessageDiv.textContent = message;
+    errorMessageDiv.style.color = '#db081d';
+    errorMessageDiv.style.display = 'block';
+    errorMessageDiv.style.position = 'fixed';
+    errorMessageDiv.style.top = '10px';
+    errorMessageDiv.style.left = '50%';
+    errorMessageDiv.style.transform = 'translateX(-50%)';
+    errorMessageDiv.style.backgroundColor = '#f8d7da';
+    errorMessageDiv.style.padding = '10px';
+    errorMessageDiv.style.border = '1px solid #f5c6cb';
+    errorMessageDiv.style.borderRadius = '5px';
+    errorMessageDiv.style.zIndex = '1000';
+
+    setTimeout(() => {
+        errorMessageDiv.style.display = 'none';
+    }, 3000);
 }
 
 let country = localStorage.getItem("loggedInCountry")

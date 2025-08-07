@@ -68,11 +68,11 @@ export function fetchTableData(api) {
         })
         .then(data => {
             console.log('Table Data:', data);
-            return data; // Return the data for further use
+            return data;
         })
         .catch(error => {
             console.error('There was a problem with the fetch operation:', error);
-            return null; // Return null in case of an error
+            return null;
         });
 }
 
@@ -86,21 +86,16 @@ function fetchTaxSelection(selectedVal) {
         })
         .then(data => {
             console.log('Table Data:', data);
-            return data; // Return the data for further use
+            return data;
         })
         .catch(error => {
             console.error('There was a problem with the fetch operation:', error);
-            return null; // Return null in case of an error
+            return null;
         });
 }
 
 async function handleFilterChange() {
     const newSelectedVal = document.getElementById("filter-options").value;
-    // const country = localStorage.getItem("loggedInCountry");
-    // if (!country) {
-    //     alert("Please log in again.");
-    //     return;
-    // }
 
     let apiUrl;
     switch (newSelectedVal) {
@@ -128,7 +123,6 @@ async function handleFilterChange() {
             return;
     }
 
-    // Fetch and display table
     let data;
     if (newSelectedVal === "groupByRegion") {
         data = await fetchTableData(apiUrl);
@@ -147,4 +141,3 @@ window.onload = async ()=> {
 }
 
 window.handleFilterChange = handleFilterChange;
-// const tableApi = /api/displayTable?tableName=TAXPAYER_HAS_RESIDEIN_GOVERNS3

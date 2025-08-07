@@ -8,11 +8,11 @@ function fetchTableData() {
         })
         .then(data => {
             console.log('Table Data:', data);
-            return data; // Return the data for further use
+            return data;
         })
         .catch(error => {
             console.error('There was a problem with the fetch operation:', error);
-            return null; // Return null in case of an error
+            return null;
         });
 }
 
@@ -51,7 +51,7 @@ export function displayTable(data) {
             table.appendChild(rowElement);
         });
         tableContainer.appendChild(table);
-        tableContainer.style.display = 'block'; // Show the table container
+        tableContainer.style.display = 'block';
         console.log("Table displayed successfully");
 }
 
@@ -110,7 +110,7 @@ export function populateDropdown(data) {
         const newWrapper = wrapperDiv.cloneNode(true);
         const newTextbox = newWrapper.querySelector('input[type="text"]');
         if (newTextbox) {
-            newTextbox.value = ''; // Clear the value for the new textbox
+            newTextbox.value = '';
             newTextbox.placeholder = 'Enter comparator and the value, specify clause if this is not the first filter';
         }
         optionsDiv.appendChild(newWrapper);
@@ -171,7 +171,7 @@ async function executeQuery() {
 export function showError(message) {
     const errorMessageDiv = document.getElementById('error-message');
     errorMessageDiv.textContent = message;
-    errorMessageDiv.style.display = 'block'; // Show the error message
+    errorMessageDiv.style.display = 'block';
     errorMessageDiv.style.position = 'fixed';
     errorMessageDiv.style.top = '10px';
     errorMessageDiv.style.left = '50%';
@@ -183,7 +183,6 @@ export function showError(message) {
     errorMessageDiv.style.borderRadius = '5px';
     errorMessageDiv.style.zIndex = '1000';
 
-    // Automatically hide the error message after 3 seconds
     setTimeout(() => {
         errorMessageDiv.style.display = 'none';
     }, 3000);

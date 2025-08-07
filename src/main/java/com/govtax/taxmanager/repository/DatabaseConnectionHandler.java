@@ -415,7 +415,7 @@ public class DatabaseConnectionHandler {
         return results;
     }
 
-    // Effects: returns taxpayers grouped by their region (tier) for a given country. Fulfills the Aggregation with Group By requirement.
+    // Effects: returns taxpayers grouped by their region (tier) for a given country.
     public JSONObject getRegionSummary(String country) {
         JSONObject groupedResult = new JSONObject();
 
@@ -542,7 +542,7 @@ public class DatabaseConnectionHandler {
         return result2;
     }
 
-    // Effects: Displays the contents of a table for a country. Fulfills the PROJECTION query requirement.
+    // Effects: Displays the contents of a table for a country.
     public JSONObject displayTable(String tableName, String country) throws SQLException {
         if (this.connection == null) {
             this.connect();

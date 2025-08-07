@@ -12,7 +12,7 @@ import java.util.List;
 import oracle.jdbc.proxy.annotation.Pre;
 import org.json.JSONArray;
 import org.json.JSONObject;
-
+// Citation: Starter Code from JDBC tutorial 6
 public class DatabaseConnectionHandler {
     private static final Dotenv dotenv = Dotenv.configure()
             .directory("./src/main/java/com/govtax/taxmanager/.env")

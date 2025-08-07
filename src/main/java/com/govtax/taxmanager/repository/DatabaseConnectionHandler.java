@@ -236,9 +236,19 @@ public class DatabaseConnectionHandler {
                 connection.commit();
                 result.put("success", rows > 0);
             }
+        } catch (SQLIntegrityConstraintViolationException e) {
+            result.put("success", false);
+            String msg = e.getMessage().toLowerCase();
+            if (msg.contains("unique") || msg.contains("primary")) {
+                result.put("error", "Please choose a unique ID.");
+            } else if (msg.contains("ora-02291")) {
+                result.put("error", "Please enter a valid country or tier.");
+            } else {
+                result.put("error", "Integrity constraint violated: " + e.getMessage());
+            }
         } catch (SQLException e) {
             result.put("success", false);
-            result.put("error", e.getMessage());
+            result.put("error", "Database error: " + e.getMessage());
         }
         this.close();
         return result;

@@ -79,7 +79,6 @@ function renderBudgetChart(data) {
 }
 
 function renderProjectLinks(projects) {
-    // const list = document.getElementById('projectList');
 
     const projectTable = document.getElementById('projectTable');
     const existingPTable = projectTable.querySelector('table');
@@ -109,19 +108,8 @@ function renderProjectLinks(projects) {
         table.appendChild(rowElement);
     });
     projectTable.appendChild(table);
-    projectTable.style.display = 'block'; // Show the table container
+    projectTable.style.display = 'block';
     console.log("Table displayed successfully");
-
-    // list.innerHTML = '';
-    // projects.forEach(project => {
-    //     const li = document.createElement('li');
-    //     const link = document.createElement('a');
-    //     link.href = `project_report_${project.pID}.html`;
-    //     // link.textContent = project.name;
-    //     // link.target = "_blank";
-    //     li.appendChild(link);
-    //     list.appendChild(li);
-    // });
 }
 
 function commenceProject() {

@@ -52,7 +52,7 @@ export async function insertTaxpayer(formData) {
 function displayResult(result) {
     const resultDiv = document.getElementById('insertResult');
     resultDiv.innerText = result.success ? result.message : result.error;
-    resultDiv.style.color = result.success ? "green" : "red";
+    resultDiv.style.color = result.success ? "green" : "black";
 }
 
 document.addEventListener('DOMContentLoaded', function() {

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -137,5 +138,12 @@ public class HelloController {
     public String totalAssetCost(@PathVariable String country, @RequestParam int cost) {
         DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
         return dbHandler.totalAssetCost(cost, country).toString();
+    }
+
+    @PostMapping("/resetOneFile")
+    public String resetOneFile() {
+        DatabaseConnectionHandler dbHandler = new DatabaseConnectionHandler();
+        String result = dbHandler.resetOneFile();
+        return result;
     }
 }

@@ -191,3 +191,4 @@ export function showError(message) {
 
 
 let data = null;
+window.executeQuery = executeQuery;

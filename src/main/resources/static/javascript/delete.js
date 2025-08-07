@@ -3,8 +3,8 @@ document.getElementById('deleteForm').addEventListener('submit', function(e) {
 
     const formData = new FormData(this);
     const params = new URLSearchParams(formData).toString();
-
-    fetch('http://localhost:8080/deleteTaxPayer/Canada?' + params, { method: 'DELETE' })
+    const country = localStorage.getItem("loggedInCountry");
+    fetch(`http://localhost:8080/deleteTaxPayer/${country}?` + params, { method: 'DELETE' })
         .then(response => response.json())
         .then(data => {
             const resultDiv = document.getElementById('deleteResult');

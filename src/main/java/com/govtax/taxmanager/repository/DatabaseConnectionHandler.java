@@ -25,6 +25,7 @@ public class DatabaseConnectionHandler {
     private static final String password = dotenv.get("DB_PASS");
     private static final String sqlFilePath = "src/main/java/com/govtax/taxmanager/scripts/databaseSetup.sql";
     private static final String dropSqlFilePath = "src/main/java/com/govtax/taxmanager/scripts/dropDatabase.sql";
+    private static final String dropOne = "src/main/java/com/govtax/taxmanager/scripts/dropAndRepopulate.sql";
 
     private Connection connection = null;
 
@@ -854,6 +855,11 @@ public class DatabaseConnectionHandler {
             System.out.println(EXCEPTION_TAG + " SQL error: " + e.getMessage());
             return false;
         }
+    }
+
+    public String resetOneFile() {
+        this.executeStatements(dropOne);
+        return "SUCCESS";
     }
 }
 

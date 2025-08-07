@@ -31,8 +31,7 @@ public class DatabaseConnectionHandler {
 
     public DatabaseConnectionHandler() {
         try {
-            // Load the Oracle JDBC driver
-            // Note that the path could change for new drivers
+
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
         } catch (SQLException e) {
             System.out.println(EXCEPTION_TAG + " " + e.getMessage());
@@ -76,7 +75,7 @@ public class DatabaseConnectionHandler {
         }
     }
 
-    // Effects: Initializes the tables, only to be called once
+
     public boolean initialize() {
         if (connection != null) {
             this.connect();
@@ -97,13 +96,13 @@ public class DatabaseConnectionHandler {
         return true;
     }
 
-    // Effects: Creates the tables by reading the sqlFile and executing SQL commands in the file.
+
     private void createTables() {
         System.out.println("create tables called");
         this.executeStatements(sqlFilePath);
     }
 
-    // Effects: Drops the tables by reading the dropSqlFile and executing SQL commands in the file.
+
     public void dropTables() {
         if (this.connection == null) {
            this.connect();
@@ -121,7 +120,7 @@ public class DatabaseConnectionHandler {
         this.close();
     }
 
-    // Effects: Reads the sqlFile and executes SQL commands in the file which creates the table
+
     private void executeStatements(String sqlFilePath) {
         if (this.connection == null) {
             this.connect();
@@ -130,12 +129,12 @@ public class DatabaseConnectionHandler {
             StringBuilder sqlBuilder = new StringBuilder();
             String line;
 
-            // Read the SQL file line by line
+
             while ((line = reader.readLine()) != null) {
                 sqlBuilder.append(line).append("\n");
             }
 
-            // Split SQL statements by semicolon
+
             String[] sqlStatements = sqlBuilder.toString().split(";");
 
             // Execute each SQL statement

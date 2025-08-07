@@ -177,11 +177,11 @@ CREATE TABLE Individual1 (
             isTaxable INTEGER
 );
 
-INSERT INTO Individual1 (DateOfBirth, isTaxable) VALUES ('15-JAN-2015', 1);
-INSERT INTO Individual1 (DateOfBirth, isTaxable) VALUES ('22-MAR-1980', 1);
-INSERT INTO Individual1 (DateOfBirth, isTaxable) VALUES ('25-JUL-2007', 0);
-INSERT INTO Individual1 (DateOfBirth, isTaxable) VALUES ('10-DEC-2015', 0);
-INSERT INTO Individual1 (DateOfBirth, isTaxable) VALUES ('05-JAN-2006', 1);
+INSERT INTO Individual1 (DateOfBirth, isTaxable) VALUES (TO_DATE('15-JAN-2015', 'DD-MON-YYYY'), 1);
+INSERT INTO Individual1 (DateOfBirth, isTaxable) VALUES (TO_DATE('22-MAR-1980', 'DD-MON-YYYY'), 1);
+INSERT INTO Individual1 (DateOfBirth, isTaxable) VALUES (TO_DATE('25-JUL-2007', 'DD-MON-YYYY'), 0);
+INSERT INTO Individual1 (DateOfBirth, isTaxable) VALUES (TO_DATE('10-DEC-2015', 'DD-MON-YYYY'), 0);
+INSERT INTO Individual1 (DateOfBirth, isTaxable) VALUES (TO_DATE('05-JAN-2006', 'DD-MON-YYYY'), 1);
 
 
 CREATE TABLE Individual2 (
@@ -192,28 +192,25 @@ CREATE TABLE Individual2 (
 );
 
 
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (1, '15-JUN-2000', 'Software Engineer');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (2, '23-NOV-1985', 'Teacher');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (3, '02-AUG-1990', 'Accountant');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (4, '10-JAN-1999', 'Nurse');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (5, '30-MAR-2003', 'Freelancer');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (6, '08-MAY-1995', 'Graphic Designer');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (1, TO_DATE('15-JUN-2000', 'DD-MON-YYYY'), 'Software Engineer');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (2, TO_DATE('23-NOV-1985', 'DD-MON-YYYY'), 'Teacher');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (3, TO_DATE('02-AUG-1990', 'DD-MON-YYYY'), 'Accountant');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (4, TO_DATE('10-JAN-1999', 'DD-MON-YYYY'), 'Nurse');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (5, TO_DATE('30-MAR-2003', 'DD-MON-YYYY'), 'Freelancer');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (6, TO_DATE('08-MAY-1995', 'DD-MON-YYYY'), 'Graphic Designer');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (11, TO_DATE('18-DEC-1987', 'DD-MON-YYYY'), 'Data Analyst');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (12, TO_DATE('25-JUL-1992', 'DD-MON-YYYY'), 'Financial Advisor');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (13, TO_DATE('14-APR-1989', 'DD-MON-YYYY'), 'Marketing Manager');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (14, TO_DATE('05-SEP-1993', 'DD-MON-YYYY'), 'Consultant');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (15, TO_DATE('22-JUN-2001', 'DD-MON-YYYY'), 'Web Developer');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (16, TO_DATE('11-FEB-1990', 'DD-MON-YYYY'), 'Project Manager');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (21, TO_DATE('04-OCT-1984', 'DD-MON-YYYY'), 'Engineer');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (22, TO_DATE('12-MAR-1988', 'DD-MON-YYYY'), 'IT Specialist');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (23, TO_DATE('09-JUL-1991', 'DD-MON-YYYY'), 'HR Manager');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (24, TO_DATE('03-JAN-1994', 'DD-MON-YYYY'), 'Architect');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (25, TO_DATE('27-MAY-1996', 'DD-MON-YYYY'), 'Economist');
+INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (26, TO_DATE('16-AUG-1998', 'DD-MON-YYYY'), 'UX Designer');
 
-
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (11, '18-DEC-1987', 'Data Analyst');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (12, '25-JUL-1992', 'Financial Advisor');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (13, '14-APR-1989', 'Marketing Manager');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (14, '05-SEP-1993', 'Consultant');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (15, '22-JUN-2001', 'Web Developer');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (16, '11-FEB-1990', 'Project Manager');
-
-
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (21, '04-OCT-1984', 'Engineer');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (22, '12-MAR-1988', 'IT Specialist');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (23, '09-JUL-1991', 'HR Manager');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (24, '03-JAN-1994', 'Architect');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (25, '27-MAY-1996', 'Economist');
-INSERT INTO Individual2 (tpID, DateOfBirth, Profession) VALUES (26, '16-AUG-1998', 'UX Designer');
 
 CREATE TABLE Organisation1 (
             isTaxExempt INTEGER,
@@ -251,33 +248,31 @@ CREATE TABLE Project_Commences (
 );
 
 INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
-VALUES (101, 'Alice Green', '15-JAN-2023', '30-JUN-2024', 500000.0, 'Canada');
+VALUES (101, 'Alice Green', TO_DATE('15-JAN-2023', 'DD-MON-YYYY'), TO_DATE('30-JUN-2024', 'DD-MON-YYYY'), 500000.0, 'Canada');
 
 INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
-VALUES (102, 'Noah Turner', '01-MAR-2024', '15-DEC-2025', 120000000.0, 'Canada');
+VALUES (102, 'Noah Turner', TO_DATE('01-MAR-2024', 'DD-MON-YYYY'), TO_DATE('15-DEC-2025', 'DD-MON-YYYY'), 120000000.0, 'Canada');
 
 INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
-VALUES (103, 'Noah Turner', '10-MAY-2022', '30-NOV-2024', 90000000.0, 'Canada');
+VALUES (103, 'Noah Turner', TO_DATE('10-MAY-2022', 'DD-MON-YYYY'), TO_DATE('30-NOV-2024', 'DD-MON-YYYY'), 90000000.0, 'Canada');
 
 INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
-VALUES (201, 'James Carter', '01-FEB-2023', '01-AUG-2025', 750000000.0, 'USA');
+VALUES (201, 'James Carter', TO_DATE('01-FEB-2023', 'DD-MON-YYYY'), TO_DATE('01-AUG-2025', 'DD-MON-YYYY'), 750000000.0, 'USA');
 
 INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
-VALUES (202, 'Olivia Brooks', '20-JUL-2024', '30-SEP-2026', 560000000.0, 'USA');
+VALUES (202, 'Olivia Brooks', TO_DATE('20-JUL-2024', 'DD-MON-YYYY'), TO_DATE('30-SEP-2026', 'DD-MON-YYYY'), 560000000.0, 'USA');
 
 INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
-VALUES (203, 'William Evans', '01-JAN-2022', '01-JAN-2025', 680000000.0, 'USA');
-
-
-INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
-VALUES (301, 'Anna Hoffmann', '10-APR-2023', '10-OCT-2024', 320000000.0, 'Germany');
+VALUES (203, 'William Evans', TO_DATE('01-JAN-2022', 'DD-MON-YYYY'), TO_DATE('01-JAN-2025', 'DD-MON-YYYY'), 680000000.0, 'USA');
 
 INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
-VALUES (302, 'Tim Becker', '15-JUN-2022', '15-DEC-2024', 450000000.0, 'Germany');
+VALUES (301, 'Anna Hoffmann', TO_DATE('10-APR-2023', 'DD-MON-YYYY'), TO_DATE('10-OCT-2024', 'DD-MON-YYYY'), 320000000.0, 'Germany');
 
 INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
-VALUES (303, 'Anna Hoffmann', '01-SEP-2024', '01-MAR-2026', 380000000.0, 'Germany');
+VALUES (302, 'Tim Becker', TO_DATE('15-JUN-2022', 'DD-MON-YYYY'), TO_DATE('15-DEC-2024', 'DD-MON-YYYY'), 450000000.0, 'Germany');
 
+INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
+VALUES (303, 'Anna Hoffmann', TO_DATE('01-SEP-2024', 'DD-MON-YYYY'), TO_DATE('01-MAR-2026', 'DD-MON-YYYY'), 380000000.0, 'Germany');
 
 
 
@@ -294,33 +289,32 @@ CREATE TABLE ProjectReport_Manages_Has (
 );
 
 INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
-VALUES (1, '01-MAY-2024', 25000.0, 0.0, 'Canada', 'Completed', 101);
+VALUES (1, TO_DATE('01-MAY-2024', 'DD-MON-YYYY'), 25000.0, 0.0, 'Canada', 'Completed', 101);
 
 INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
-VALUES (2, '10-MAR-2025', 0.0, 0.0, 'Canada', 'Completed', 102);
+VALUES (2, TO_DATE('10-MAR-2025', 'DD-MON-YYYY'), 0.0, 0.0, 'Canada', 'Completed', 102);
 
 INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
-VALUES (3, '05-SEP-2024', 2000000.0, 870000.0, 'Canada', 'Delayed', 103);
-
-
-INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
-VALUES (4, '15-JUL-2025', 50000.0, 740000.0, 'USA', 'Completed', 201);
+VALUES (3, TO_DATE('05-SEP-2024', 'DD-MON-YYYY'), 2000000.0, 870000.0, 'Canada', 'Delayed', 103);
 
 INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
-VALUES (5, '30-JUL-2025', 100.0, 0.0, 'USA', 'On Time', 202);
+VALUES (4, TO_DATE('15-JUL-2025', 'DD-MON-YYYY'), 50000.0, 740000.0, 'USA', 'Completed', 201);
 
 INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
-VALUES (6, '01-DEC-2024', 0.0, 0.0, 'USA', 'Shelved', 203);
-
-
-INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
-VALUES (7, '20-AUG-2024', 0.0, 0.0, 'Germany', 'Completed', 301);
+VALUES (5, TO_DATE('30-JUL-2025', 'DD-MON-YYYY'), 100.0, 0.0, 'USA', 'On Time', 202);
 
 INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
-VALUES (8, '10-SEP-2024', 40000.0, 440000.0, 'Germany', 'Delayed', 302);
+VALUES (6, TO_DATE('01-DEC-2024', 'DD-MON-YYYY'), 0.0, 0.0, 'USA', 'Shelved', 203);
 
 INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
-VALUES (9, '15-JUL-2025', 0.0, 0.0, 'Germany', 'Completed', 303);
+VALUES (7, TO_DATE('20-AUG-2024', 'DD-MON-YYYY'), 0.0, 0.0, 'Germany', 'Completed', 301);
+
+INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
+VALUES (8, TO_DATE('10-SEP-2024', 'DD-MON-YYYY'), 40000.0, 440000.0, 'Germany', 'Delayed', 302);
+
+INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
+VALUES (9, TO_DATE('15-JUL-2025', 'DD-MON-YYYY'), 0.0, 0.0, 'Germany', 'Completed', 303);
+
 
 CREATE TABLE IncomeTax_Gets_Pay (
             itID INTEGER PRIMARY KEY,
@@ -333,16 +327,16 @@ CREATE TABLE IncomeTax_Gets_Pay (
 );
 
 INSERT INTO IncomeTax_Gets_Pay (itID, Amount, country, DatePaid, tpID)
-VALUES (201, 1800.00, 'Canada', '15-APR-2024', 1);
+VALUES (201, 1800.00, 'Canada', TO_DATE('15-APR-2024', 'DD-MON-YYYY'), 1);
 
 INSERT INTO IncomeTax_Gets_Pay (itID, Amount, country, DatePaid, tpID)
-VALUES (202, 3200.00, 'USA', '22-MAR-2024', 2);
+VALUES (202, 3200.00, 'USA', TO_DATE('22-MAR-2024', 'DD-MON-YYYY'), 2);
 
 INSERT INTO IncomeTax_Gets_Pay (itID, Amount, country, DatePaid, tpID)
-VALUES (203, 6800.00, 'USA', '18-FEB-2024', 3);
+VALUES (203, 6800.00, 'USA', TO_DATE('18-FEB-2024', 'DD-MON-YYYY'), 3);
 
 INSERT INTO IncomeTax_Gets_Pay (itID, Amount, country, DatePaid, tpID)
-VALUES (204, 2100.00, 'Germany', '30-JUN-2024', 4);
+VALUES (204, 2100.00, 'Germany', TO_DATE('30-JUN-2024', 'DD-MON-YYYY'), 4);
 
 INSERT INTO IncomeTax_Gets_Pay (itID, Amount, country, DatePaid, tpID)
-VALUES (205, 7200.00, 'Canada', '10-MAY-2024', 5);
+VALUES (205, 7200.00, 'Canada', TO_DATE('10-MAY-2024', 'DD-MON-YYYY'), 5);

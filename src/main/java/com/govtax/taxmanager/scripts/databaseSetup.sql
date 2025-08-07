@@ -279,20 +279,6 @@ INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialI
 VALUES (303, 'Anna Hoffmann', '01-SEP-2024', '01-MAR-2026', 380000000.0, 'Germany');
 
 
--- INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
--- VALUES (101, 'Alice Green', '15-JAN-2023', '30-JUN-2024', 500000.0, 'Canada');
---
--- INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
--- VALUES (102, 'Bob Carter', '01-MAY-2022', '01-DEC-2023', 750000.0, 'USA');
---
--- INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
--- VALUES (103, 'Carlos Singh', '10-MAR-2024', '10-MAR-2025', 300000.0, 'Germany');
---
--- INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
--- VALUES (104, 'Dana Lee', '01-JUL-2023', '15-JAN-2025', 900000.0, 'Canada');
---
--- INSERT INTO Project_Commences (pID, ManagerName, StartDate, EstEndDate, InitialInvestment, country)
--- VALUES (105, 'Eva Zhang', '20-OCT-2022', '20-MAY-2024', 650000.0, 'USA');
 
 
 CREATE TABLE ProjectReport_Manages_Has (
@@ -335,22 +321,6 @@ VALUES (8, '10-SEP-2024', 40000.0, 440000.0, 'Germany', 'Delayed', 302);
 
 INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
 VALUES (9, '15-JUL-2025', 0.0, 0.0, 'Germany', 'Completed', 303);
-
--- INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
--- VALUES (1, '01-JUN-2024', 10000.0, 300000.0, 'Canada', 'On Time', 101);
---
--- INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
--- VALUES (2, '15-NOV-2023', 0.0, 700000.0, 'USA', 'Delayed', 102);
---
--- INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
--- VALUES (3, '05-MAR-2025', 20000.0, 250000.0, 'Germany', 'Shelved', 103);
---
--- INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
--- VALUES (4, '20-DEC-2024', 5000.0, 850000.0, 'Canada', 'Completed', 104);
---
--- INSERT INTO ProjectReport_Manages_Has (prID, ReportDate, RemainingFunding, Investment, country, CompletionStatus, pID)
--- VALUES (5, '10-SEP-2023', 10000.0, 600000.0, 'USA', 'On Time', 105);
-
 
 CREATE TABLE IncomeTax_Gets_Pay (
             itID INTEGER PRIMARY KEY,

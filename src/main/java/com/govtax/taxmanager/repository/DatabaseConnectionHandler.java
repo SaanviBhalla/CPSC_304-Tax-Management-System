@@ -237,19 +237,9 @@ public class DatabaseConnectionHandler {
                 connection.commit();
                 result.put("success", rows > 0);
             }
-        } catch (SQLIntegrityConstraintViolationException e) {
-            result.put("success", false);
-            String msg = e.getMessage().toLowerCase();
-            if (msg.contains("unique") || msg.contains("primary")) {
-                result.put("error", "Please choose a unique ID.");
-            } else if (msg.contains("ora-02291")) {
-                result.put("error", "Please enter a valid country or tier.");
-            } else {
-                result.put("error", "Integrity constraint violated: " + e.getMessage());
-            }
         } catch (SQLException e) {
             result.put("success", false);
-            result.put("error", "Database error: " + e.getMessage());
+            result.put("error", e.getMessage());
         }
         this.close();
         return result;
@@ -430,10 +420,10 @@ public class DatabaseConnectionHandler {
         JSONObject groupedResult = new JSONObject();
 
         String query = """
-            SELECT tier, tpID, Name
-            FROM TaxPayer_Has_ResideIn_Governs3
-            WHERE country = ?
-            GROUP BY tier, tpID, Name
+           SELECT tp.tier AS Tier, SUM(ah.COST) AS Valuation
+           FROM TaxPayer_Has_ResideIn_Governs3 tp, ASSETS_HAVE ah
+           WHERE tp.country = ? AND ah.TPID = tp.TPID
+           GROUP BY tp.tier
         """;
 
         try {
@@ -446,11 +436,10 @@ public class DatabaseConnectionHandler {
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                String region = rs.getString("tier");
+                String region = rs.getString("Tier");
 
                 JSONObject taxpayer = new JSONObject();
-                taxpayer.put("tpID", rs.getInt("tpID"));
-                taxpayer.put("Name", rs.getString("Name"));
+                taxpayer.put("Valuation", rs.getInt("Valuation"));
 
                 if (!groupedResult.has(region)) {
                     groupedResult.put(region, new JSONArray());

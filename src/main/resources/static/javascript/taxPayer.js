@@ -23,12 +23,16 @@ function displayTable2(data) {
     }
 
     const table = document.createElement('table');
-    const headers = ["tpID", "Name", "tier"];
+    const headers = ["Tier", "Valuation"];
     const headerRow = document.createElement('tr');
 
     headers.forEach((str) => {
         const th = document.createElement('th');
-        th.textContent = str;
+        if (str.toLowerCase() === "valuation") {
+            th.textContent = "Total Value of Assets of all the Tax payers in the Region Type"
+        } else {
+            th.textContent = "Region Type Tier";
+        }
         headerRow.appendChild(th);
     });
 
@@ -39,10 +43,10 @@ function displayTable2(data) {
             const tr = document.createElement('tr');
             headers.forEach((header) => {
                 const td = document.createElement('td');
-                if (header === "tier") {
+                if (header.toLowerCase() === "Tier".toLowerCase()) {
                     td.textContent = tier;
                 } else {
-                    td.textContent = rowObject[header] || 'N/A'; // Use the header to get the value
+                    td.textContent = rowObject[header] || 'N/A';
                 }
                 tr.appendChild(td);
             });
